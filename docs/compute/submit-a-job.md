@@ -71,7 +71,7 @@ This example prints a warning that some coefficients fall outside the topology's
 
 `for_network("aglais")` connects to the public test network using its published node and faucet addresses. Your account lives in the keystore, `~/.quip/keystore.json`, which is also the default when you leave out `keystore=`. It is created on first use with no password, so keep it private, and it starts empty; [the faucet step](#fund-your-account-from-the-faucet) covers that.
 
-To reach a node of your own, construct `SolverQuip(url=..., keystore=...)` with its WebSocket remote procedure call (RPC) address, or set `QUIP_RPC_URL`. Test network endpoints can move between releases; [aglais.quip.network](https://aglais.quip.network) publishes the current ones.
+To reach a node of your own, construct `SolverQuip(url=..., keystore=...)` with its WebSocket remote procedure call (RPC) address, or set `QUIP_RPC_URL`. Test network endpoints can move between releases; [aglais.quip.network](https://aglais.quip.network) publishes the current ones, and [Aglais Test Network](/docs/getting-started/testnet) lists them with the faucet and explorers.
 
 ## What a job costs
 

@@ -1,0 +1,73 @@
+---
+description: >-
+  Connection details for Aglais, the Quip test network: how to identify the
+  chain, its EVM and Substrate endpoints, the faucet, and the explorers.
+icon: network-wired
+---
+
+# Aglais Test Network
+
+Aglais is the Quip test network. Its token, AGLS, is a test token with no value, and test network balances can be reset. Endpoints can move between releases; [aglais.quip.network](https://aglais.quip.network) publishes the current ones.
+
+## Identify the chain by its genesis hash
+
+Check the genesis hash, not the chain ID:
+
+```
+0x542a9915acf840b8940d35ca6de242f669a0c6e3b40f9a8d8c14b9bf7b8ebecb
+```
+
+Aglais was relaunched from a new genesis on runtime 119 in October 2026. The EVM chain ID, 20033 (`0x4e41`), is the same on the relaunched chain, on Aglais before the relaunch, and on the retired test network before that, so a chain ID check can pass against the wrong network. The chain spec's `id` field is still `quip_testnet` for the same reason: it names the on-disk database path.
+
+## EVM endpoint
+
+Use these values to add the network to an EVM wallet or tool:
+
+| Setting | Value |
+| --- | --- |
+| Network name | Aglais Testnet (Quip Network) |
+| RPC URL | `https://evm-rpc.aglais.quip.network` (HTTPS, port 443) |
+| Chain ID | `20033` (`0x4e41`) |
+| Currency symbol | AGLS, 18 decimals |
+| Gas price | 1 gwei |
+| Block explorer | [explorer.aglais.quip.network](https://explorer.aglais.quip.network) |
+
+The EVM runs on `pallet-revive`, and its history starts at block 0.
+
+## Substrate endpoint
+
+| Setting | Value |
+| --- | --- |
+| HTTPS JSON-RPC | `https://bootnode-1.aglais.quip.network:20049/rpc` (also `bootnode-2` and `bootnode-3`) |
+| WebSocket JSON-RPC | `wss://bootnode-1.aglais.quip.network:20049/rpc` (also `bootnode-2` and `bootnode-3`) |
+| SS58 prefix | 42 |
+| Token | AGLS, 12 decimals (1 AGLS is 1,000,000,000,000 planck) |
+| Chain spec | [`aglais-network.json`](https://gitlab.com/quip.network/nodes.quip.network/-/tree/main/chain-specs?ref_type=heads), with a `.sha256` beside it |
+
+The public endpoints allow cross-origin requests, so a browser can call them directly. Once you [run your own node](../nodes/run-a-node-testnet.md) with the compose stack or the node manager, it serves the same API at `http://localhost:20049/rpc` (`https://<your hostname>/rpc` with TLS); a node you build and run directly listens on `ws://127.0.0.1:9944`.
+
+AGLS uses 12 decimals on the Substrate side and 18 on the EVM side, so convert amounts when you move between the two.
+
+## Faucet
+
+The faucet sends 10 AGLS per request:
+
+```sh
+curl -X POST https://faucet.aglais.quip.network/request \
+  -H 'Content-Type: application/json' \
+  -d '{"dest": "<your address>"}'
+```
+
+The destination can be an SS58 address, a `0x`-prefixed 64-character hex account ID, or a `0x`-prefixed 40-character EVM address. The faucet is an API: call it from a terminal or a server. [Fund your account from the faucet](../compute/submit-a-job.md#fund-your-account-from-the-faucet) explains the error responses.
+
+## Explorers
+
+| Explorer | Use it for |
+| --- | --- |
+| [explorer.aglais.quip.network](https://explorer.aglais.quip.network) | EVM blocks, transactions, and addresses |
+| [Subscan](https://subscan.aglais.quip.network) | Substrate accounts and extrinsics |
+| [Polkadot.js portal](https://portal.aglais.quip.network) | Extrinsics, storage, and chain state |
+
+## What is not on Aglais
+
+The Quip Account and QuipSwap contracts are not deployed on Aglais. Aglais is the test network for compute jobs and nodes; see [Submit Your First Compute Job](../compute/submit-a-job.md), [Run A Node (TestNet)](../nodes/run-a-node-testnet.md) and [Run A Validator (TestNet)](../nodes/run-a-validator-testnet.md).

@@ -33,7 +33,7 @@ Quip Network libraries and contracts are published for review on [GitLab](https:
 
 If you are new to the network, [What is Quip Network?](what-is-quip.md) explains the two layers and how they relate, and [How Quip Network Fits Together](../interlock/how-quip-fits-together.md) shows the whole system in one diagram.
 
-For building, start from the [Quip SDK](quip-sdk.md). To put a problem in front of the compute network, see [Submit Your First Compute Job](../compute/submit-a-job.md).
+For building, start from the [Quip SDK](quip-sdk.md); [Aglais Test Network](testnet.md) has the test network's connection details. To put a problem in front of the compute network, see [Submit Your First Compute Job](../compute/submit-a-job.md).
 
 {% hint style="info" %}
 Want to learn more about QUIPs from scratch? Head to the [Basics](../basics/quip-the-quantum-unit-interlock-pathway.md) section to learn more.
