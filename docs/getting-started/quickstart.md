@@ -7,7 +7,7 @@ icon: bullseye-arrow
 
 # Quickstart
 
-The Quip Network protocol is published as open source software on [GitHub](https://github.com/quipnetwork/) and [GitLab](https://gitlab.com/quip.network). There are two things you can do with it today: run a node, and generate quantum-resistant keys. This page covers both.
+The Quip Network protocol is published as open source software on [GitHub](https://github.com/quipnetwork/) and [GitLab](https://gitlab.com/quip.network). You can run a node, generate quantum-resistant keys, and submit optimization jobs to the test network today. This page covers the first two; [Submit Your First Compute Job](../compute/submit-a-job.md) covers the third.
 
 ## Run a node
 
@@ -19,15 +19,15 @@ For more node running options see the [Nodes section](../nodes/run-a-node-testne
 
 ## Generate quantum-resistant keys
 
-Right now there's not much to do other than mine blocks, generate some quantum-resistant keys through our wallets on Ethereum, its L2s, and the Bitcoin L2s Arch and Midl, but we are building out the smart contract layer so you can take advantage of the quantum computers too.
+The web wallet at [account.quip.network](https://account.quip.network/) creates Quip Accounts on Ethereum, Base, and the Base Sepolia test network. You sign in to it with an EVM wallet.
 
 You can generate post-quantum keys to prepare for the smart contract layer by using our wallets at [account.quip.network](https://account.quip.network/) or you can use the libraries below.
 
 ## Use the libraries directly
 
-Quip's hash-based signature implementations, including the Winternitz One-Time Signature (WOTS+) used by the earlier account generation and the SHRINCS scheme used by current accounts, are available as libraries for [rust](https://crates.io/crates/hashsigs-rs), [c++](https://github.com/quipnetwork/hashsigs-cpp), [typescript](https://www.npmjs.com/package/@quip.network/hashsigs), and [solidity](https://www.npmjs.com/package/@quip.network/hashsigs-solidity). If you do not want to use these libraries directly, you can use the interface at [account.quip.network](https://account.quip.network/).
+The current signature scheme, SHRINCS, is published for JavaScript and TypeScript as `@quip.network/hashsigs-wasm@rc`, for Rust as the `hashsigs-rs` crate's 0.2.1 release candidates, and the account client as `@quip.network/ethereum-sdk@beta`; the [Quip SDK](quip-sdk.md) page has the install commands and explains the tags. The earlier Winternitz One-Time Signature (WOTS+) libraries for [rust](https://crates.io/crates/hashsigs-rs) (0.0.x), [c++](https://github.com/quipnetwork/hashsigs-cpp), [typescript](https://www.npmjs.com/package/@quip.network/hashsigs), and [solidity](https://www.npmjs.com/package/@quip.network/hashsigs-solidity) remain published for the previous account generation; a WOTS+ key must sign only one message. If you do not want to use these libraries directly, you can use the interface at [account.quip.network](https://account.quip.network/).
 
-All Quip Network libraries and contracts are available for review on [GitHub](https://github.com/QuipNetwork).
+Quip Network libraries and contracts are published for review on [GitLab](https://gitlab.com/quip.network), the canonical host, and most are mirrored to [GitHub](https://github.com/QuipNetwork).
 
 ## Where to go next
 
