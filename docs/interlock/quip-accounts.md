@@ -17,6 +17,18 @@ Nothing about your assets moves to a new network. You keep using the chain, the 
 
 A factory contract creates each account, and the account's address is derived deterministically from its creation inputs rather than assigned at random.
 
+## Where Quip Accounts run today
+
+The web app creates Quip Accounts on these chains:
+
+| Chain | Chain ID | Kind |
+| --- | --- | --- |
+| Ethereum | 1 | Mainnet |
+| Base | 8453 | Mainnet |
+| Base Sepolia | 84532 | Test network |
+
+To try Quip Accounts without real funds, use Base Sepolia and hold Base Sepolia ETH in your EVM wallet for fees. Quip Accounts are not deployed on the Aglais test network, and the Aglais faucet funds AGLS on Aglais only.
+
 ## One account, two doors
 
 Quip Network has two clients for the same account: the web application at [account.quip.network](https://account.quip.network/) and a browser extension, which has not been released yet. They are two doors into one account, not two wallets. The account itself is the contract on chain. Both clients read the same balances and history and produce signatures for the same account, so nothing you create through one client is trapped in the other.
