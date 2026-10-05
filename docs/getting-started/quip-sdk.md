@@ -49,4 +49,46 @@ There is no public `@quip.network/quip-swap` or `@quip.network/sdk` package, and
 
 The Winternitz One-Time Signature (WOTS+) libraries remain published for the earlier account generation: [`@quip.network/hashsigs`](https://www.npmjs.com/package/@quip.network/hashsigs) (TypeScript), [`@quip.network/hashsigs-solidity`](https://www.npmjs.com/package/@quip.network/hashsigs-solidity) (Solidity), [hashsigs-cpp](https://github.com/quipnetwork/hashsigs-cpp) (C++), and the [hashsigs-rs](https://crates.io/crates/hashsigs-rs) crate (Rust). A WOTS+ key must sign only one message. New integrations should use the packages in the tables above.
 
+## Sign and verify with SHRINCS
+
+This Node.js example creates a SHRINCS key, signs a 32-byte digest, saves the advanced key state, and verifies the signature. Install the package with `npm install @quip.network/hashsigs-wasm@rc` and save the script as `sign.mjs` in an ES module project:
+
+```js
+import { randomBytes, createHash } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync, renameSync } from "node:fs";
+import { loadHashSigs, shrincsKeysToSecretBytes } from "@quip.network/hashsigs-wasm";
+
+const KEY_FILE = "./shrincs-key.bin"; // the full signing state: keep it secret
+const save = (keys) => {
+  writeFileSync(`${KEY_FILE}.tmp`, shrincsKeysToSecretBytes(keys), { mode: 0o600 });
+  renameSync(`${KEY_FILE}.tmp`, KEY_FILE);
+};
+
+const { shrincs, shrincsImportSigningKey } = await loadHashSigs();
+let keys;
+if (existsSync(KEY_FILE)) {
+  keys = shrincsImportSigningKey(new Uint8Array(readFileSync(KEY_FILE)));
+} else {
+  keys = shrincs.keygen(new Uint8Array(randomBytes(32)), 16); // 16 stateful signatures
+  save(keys);
+}
+
+const digest = new Uint8Array(createHash("sha256").update("hello quip").digest()); // exactly 32 bytes
+const signature = shrincs.sign(digest, keys); // consumes one slot and advances `keys`
+save(keys); // persist the advanced state before the signature leaves this process
+
+console.log("valid:", shrincs.verify(signature, digest, keys.publicKeyCommitment));
+const other = new Uint8Array(createHash("sha256").update("hello quip!").digest());
+console.log("tampered:", shrincs.verify(signature, other, keys.publicKeyCommitment));
+console.log("slots left:", keys.stateful.remaining);
+```
+
+Each run prints `valid: true` and `tampered: false` and uses one of the key's 16 signing slots. Three rules carry over to real code:
+
+* `shrincs.sign()` takes exactly 32 bytes, so hash your message first.
+* `sign()` advances the key state in place. Save the state before the signature leaves your process, and never sign from an older copy of it or from two processes at once; [Quip Accounts](../interlock/quip-accounts.md#if-you-build-your-own-signer-track-your-slots) explains why.
+* The saved state is the full signing key. Keep it out of version control.
+
+For accounts, `@quip.network/ethereum-sdk@beta` has no root export, so import from a subpath such as `@quip.network/ethereum-sdk/v1/shrincs`. Its wallet client's `execute` call carries `value + maxFee` as the transaction value, paid by the EVM wallet that sends it; any amount above the live fee stays in the Quip Account.
+
 Working with an AI assistant? Every page here has a markdown mirror and the site runs an MCP server: see [Use These Docs with AI](use-with-ai.md).
