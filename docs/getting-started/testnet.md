@@ -34,6 +34,14 @@ Use these values to add the network to an EVM wallet or tool:
 
 The EVM runs on `pallet-revive`, and its history starts at block 0.
 
+## How the EVM differs from Ethereum
+
+Because the EVM runs on `pallet-revive`, a few things behave differently from Ethereum:
+
+* **Gas units are not Ethereum's.** `eth_estimateGas` for a plain transfer returns well over a million gas rather than 21,000, and deploying a small storage contract has used 733,107,955 gas. Always estimate gas; do not hard-code limits.
+* **The block gas limit is a placeholder.** Blocks report `gasLimit` as `0xffffffffffffffff`.
+* **Some methods are not served.** `txpool_status` and `eth_getProof` return `-32601 Method not found`, so tools that depend on `eth_getProof`, such as `cast codehash`, fail. To compare deployed code, hash it instead: `cast keccak $(cast code <address> --rpc-url https://evm-rpc.aglais.quip.network)`.
+
 ## Substrate endpoint
 
 | Setting | Value |
