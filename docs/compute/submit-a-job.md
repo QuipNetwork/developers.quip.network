@@ -182,5 +182,9 @@ From your `solve()` call to the answer coming back:
 
 If the order closes with no submissions, `solve()` tries to reclaim the reserved reward and raises `QuipJobFailedError`; if it does not close in time, it raises `QuipTimeoutError`. Both carry the `order_id`. The reclaim is best-effort: if it fails, the error says so, and `solver.get_receipt(order_id).reclaim()` frees the reward later. A `QuipTimeoutError` raised while waiting carries the order's receipt as `.receipt`. An order sent with `submit()` is never reclaimed on its own; only `solve()` reclaims an unanswered order by itself. The fee is not refunded. The [Failure Taxonomy](/docs/xquad/solving/quip-network.html#failure-taxonomy) lists every error the solver raises.
 
+## Using results in a smart contract
+
+A contract on the Aglais EVM cannot read a compute job's result directly today: the EVM has no precompile or callback that exposes the job mempool to contracts. Read the result off chain, for example with `solve()` or a job order's `best()`, then pass it to your contract in a transaction. Nothing on the Aglais EVM lets the contract confirm that what it receives is the job's result, so unless you add your own check, the contract has to trust whoever submits that transaction.
+
 > **Note**
 > Interested in the other side of this marketplace, earning rewards by solving jobs? See the [Nodes section](/docs/nodes/run-a-node-testnet) for running a miner.
