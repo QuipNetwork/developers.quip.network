@@ -19,9 +19,9 @@ A factory contract creates each account, and the account's address is derived de
 
 ## One account, two doors
 
-Quip Network provides two clients for the same account: a browser extension and the web application at [account.quip.network](https://account.quip.network/). They are two doors into one account, not two wallets. The account itself is the contract on chain. Both clients read the same balances and history and produce signatures for the same account, so nothing you create through one client is trapped in the other.
+Quip Network has two clients for the same account: the web application at [account.quip.network](https://account.quip.network/) and a browser extension, which has not been released yet. They are two doors into one account, not two wallets. The account itself is the contract on chain. Both clients read the same balances and history and produce signatures for the same account, so nothing you create through one client is trapped in the other.
 
-If your application points users at Quip, route Chrome users to the extension and everyone else to the web app. The web app requires no installation and runs in any modern browser. The extension wraps the same account surface and adds the click-the-icon flow and the decentralised application (dApp) connection surface that Chrome users expect from a wallet.
+If your application points users at Quip, send them to the web app at [account.quip.network](https://account.quip.network/). It requires no installation and runs in any modern browser with an EVM wallet connected.
 
 ## How signing works
 
@@ -51,7 +51,7 @@ If you integrate at the level of the signing libraries rather than through the Q
 * Never sign two different messages with the same slot. Reusing a slot weakens the one-time scheme it belongs to.
 * Treat the slot budget as a finite resource and plan for rotation to a fresh key bundle well before the budget runs out.
 
-The specific size of the slot budget is an implementation parameter and is not documented here. Design your integration to read the budget from the account rather than assume it.
+The specific size of the slot budget is an implementation parameter and is not documented here. With `@quip.network/ethereum-sdk`, the account creator chooses it at key generation through the required `maxSignatures` parameter. Design your integration to read the budget from the account rather than assume it.
 
 ## Signature checks by other contracts are not one-time
 
