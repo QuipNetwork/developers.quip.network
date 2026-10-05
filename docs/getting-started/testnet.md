@@ -56,6 +56,20 @@ The public endpoints allow cross-origin requests, so a browser can call them dir
 
 AGLS uses 12 decimals on the Substrate side and 18 on the EVM side, so convert amounts when you move between the two.
 
+## Substrate signatures and metadata
+
+Substrate transactions on Aglais carry a hybrid signature, `HybridTxSignature` (sr25519 plus FN-DSA-512), which stock signers such as polkadot.js and Python's `substrate-interface` cannot produce. In Python, `pip install "xquad[quip]"` installs the `quip-signer` extension, and `SolverQuip` uses it to sign its transactions.
+
+Reading the chain with a stock client also fails: the runtime serves Metadata V16, and `substrate-interface` decodes at most V14. `xqsa.quip.metadata.connect()` returns a `substrate-interface` client that requests V14 metadata instead:
+
+```python
+from xqsa.quip.metadata import connect
+
+substrate = connect("wss://bootnode-1.aglais.quip.network:20049/rpc")
+account = substrate.query("System", "Account", ["<your SS58 address>"])
+print(account.value["data"]["free"])  # in planck
+```
+
 ## Faucet
 
 The faucet sends 10 AGLS per request:
