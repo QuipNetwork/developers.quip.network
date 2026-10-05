@@ -44,7 +44,7 @@ A written specification defines every behavior, and CI runs each conformance vec
 | D-Wave Advantage | Quantum annealer | `pip install "xquad[dwave]"` |
 | Quip Network | Network-provided solvers | `pip install "xquad[quip]"` |
 
-Extras compose: `pip install "xquad[cuda,dwave]"`.
+Extras compose: `pip install "xquad[cuda,dwave]"`. Prebuilt wheels for the `xqffi` bindings exist for Linux only, so on macOS and Windows `pip` builds them from source, which needs a [Rust toolchain](https://rustup.rs).
 
 ## Getting started
 
@@ -55,4 +55,4 @@ cargo install xqcli        # the `xquad` binary
 
 The full documentation covers installation, modeling, the instruction set, worked examples for a dozen classic problems, and the reference for every package.
 
-To run a model on the Quip Network rather than on your own hardware, see [Submit Your First Compute Job](../compute/submit-a-job.md).
+To run a model on the Quip Network rather than on your own hardware, see [Submit Your First Compute Job](../compute/submit-a-job.md) and the XQuad book's [first-job tutorial](/docs/xquad/solving/quip-first-job.html).

@@ -22,7 +22,7 @@ Install the `xquad` package from the Python Package Index (PyPI). It requires Py
 pip install "xquad[quip]"
 ```
 
-The base install of `xqsa` includes a local simulated annealing solver that runs on your central processing unit (CPU), so you can test a model without touching the network or spending anything. The `[quip]` extra adds the two pieces that the network backend, `SolverQuip`, needs: a chain client and a signing extension that produces the hybrid (classical plus post-quantum) signatures Quip transactions require. Every other solver in `xqsa` installs and runs without the extra. The signing extension, `quip-signer`, ships a prebuilt wheel for Linux; on macOS and Windows, `pip` builds it from source, which needs a local [Rust toolchain](https://rustup.rs).
+The base install of `xqsa` includes a local simulated annealing solver that runs on your central processing unit (CPU), so you can test a model without touching the network or spending anything. The `[quip]` extra adds the two pieces that the network backend, `SolverQuip`, needs: a chain client and a signing extension that produces the hybrid (classical plus post-quantum) signatures Quip transactions require. Every other solver in `xqsa` installs and runs without the extra. The signing extension, `quip-signer`, and the XQVM bindings, `xqffi`, which every `xquad` install pulls in, ship prebuilt wheels for Linux only; on macOS and Windows, `pip` builds them from source, which needs a local [Rust toolchain](https://rustup.rs).
 
 > **Note**
 > The chain interfaces behind the `[quip]` extra are pre-release. The package's own documentation notes that chain metadata and economic parameters can change between releases, so expect to update the packages as the network evolves.
@@ -39,7 +39,7 @@ energy = sum over nodes of (bias × spin) + sum over edges of (coupling × spin 
 
 The best answer is the one with the lowest energy. That is the entire contract: you describe what you want by choosing biases and couplings so that good outcomes have low energy, and miners search for low-energy assignments.
 
-One convention matters for integrators: all coefficients and energies travel as whole numbers carrying thousandths (a value of 1.5 is transmitted as 1500). This fixed-point rule means every machine on the network computes the identical energy for the same answer, with no floating-point disagreement. Coefficients finer than a thousandth or larger in magnitude than 2,147,483 are rejected before submission; if you hit either limit, scale your model, as [Allowed values are advisory for your job](/docs/compute/ising-topologies#allowed-values-are-advisory-for-your-job) explains.
+One convention matters for integrators: all coefficients and energies travel as whole numbers carrying thousandths (a value of 1.5 is transmitted as 1500). This fixed-point rule means every machine on the network computes the identical energy for the same answer, with no floating-point disagreement. A coefficient larger in magnitude than 2,147,483.647 does not fit and is rejected before submission; if you hit that limit, scale your model, as [Allowed values are advisory for your job](/docs/compute/ising-topologies#allowed-values-are-advisory-for-your-job) explains. A coefficient finer than a thousandth is rounded to the nearest thousandth instead, with a warning, and the largest rounding error is reported in the result's `metadata["quantization_error"]`; a model whose coefficients all round to zero is rejected. For a binary model, the limit and the rounding both apply after the tools convert it to the spin basis, where each coupling becomes a quarter of its binary value and each bias becomes half its binary value plus a quarter of every coupling on that variable. Binary couplings that are multiples of 0.004 and binary biases that are multiples of 0.002 always convert without rounding.
 
 In code, you build a model and hand it to a solver. This example uses the local CPU solver, which needs no network connection:
 
@@ -55,7 +55,7 @@ result = SolverCPU().solve(model)
 print(result.sample.values, result.energy)
 ```
 
-The tools accept binary models (variables of 0 or 1) as well as spin models, and convert binary models to the spin basis for you.
+The tools accept binary models (variables of 0 or 1) as well as spin models, and convert binary models to the spin basis for you. If your problem has constraints, tune the penalty weights locally with `SolverDWaveCPU` before you pay for a network job; the XQuad book's [Choosing a penalty weight](/docs/xquad/modelling/constraints.html#choosing-a-penalty-weight) explains how.
 
 To submit the same model to the network, swap in the `SolverQuip` backend. It connects to a Quip node, posts your model to the job mempool, waits for a miner to solve it, and returns the best answer, all through the same single `solve()` call:
 
@@ -78,7 +78,7 @@ To reach a node of your own, construct `SolverQuip(url=..., keystore=...)` with 
 A job on `aglais` costs the chain's minimum reward, 1 AGLS, plus a transaction fee that is a small fraction of that. The minimum reward is a runtime constant that gates submissions, not a price for the work: the chain [meters none of the solver's compute](https://gitlab.com/quip.network/quip-validator/-/blob/161667b2ed7e375390ada523a459258f0f576f78/runtime/src/configs/mod.rs#L650).
 
 * **The fee** grows with the size of your model. On the `aglais` test network it is burned, which is the test network's behavior, not the $QUIP fee model described on the [Token](/docs/network/token) page.
-* **The reward** is nearly all of the cost. It is reserved from your account when the job is posted and paid to the winning miners. Pass `reward=` (in planck; 1 AGLS is 1,000,000,000,000 planck) to offer more than the minimum.
+* **The reward** is nearly all of the cost. It is reserved from your account when the job is posted and paid to the winning miners. Pass `reward=` (in planck; 1 AGLS is 1,000,000,000,000 planck) to offer more than the minimum. `SolverQuip` refuses a lower value with `QuipOrderOptionError` before it signs anything, so nothing is sent and no fee is charged.
 
 AGLS is free from the faucet. The exact amounts can change with runtime upgrades, so ask the chain:
 
@@ -112,7 +112,7 @@ print(order.quote())     # reward plus fee, from the chain; nothing is sent
 order.submit()           # signs and posts the job; the reward is reserved
 order.wait()             # polls until the order is final
 best = order.best()
-print(best.sample, best.energy)
+print([best.sample.get_linear(i) for i in range(model.size)], best.energy)
 print(order.receipt())   # the chain's record: fee, winner, payout
 ```
 
@@ -122,7 +122,7 @@ Options you can set on an order (all optional):
 * `deadline_blocks` and `block_wait`: the hard deadline and the competition window that opens after the first valid answer.
 * `access`: who may answer. `"Open"` (the default), or `AccessAllow(accounts=[...], types=[...])` to restrict the job to named solvers or solver types.
 * `resolution`: the payout rule. `"SingleBest"` (the default), `ResolutionTopNEqual(n)` or `ResolutionTopNWeighted(n)` (runtime 119 or newer).
-* `max_energy` and `min_solutions`: the quality floors described below. Answers above the energy ceiling are dropped by the chain; each answer must store at least `min_solutions` vectors.
+* `max_energy`, `min_solutions` and `min_diversity`: the quality floors described below, unset unless you pass them. Answers above the energy ceiling are dropped by the chain; each answer must store at least `min_solutions` vectors, and `min_diversity`, a share of the spins from 0 to 0.5, sets how much those vectors must differ on average.
 * `topology` and `mapping`: a registered topology hash or `"native"`, and an explicit variable-to-node placement.
 
 A submitted order can be picked up again from its id alone, from any session, because the receipt reads everything from the chain:
@@ -147,17 +147,17 @@ curl -X POST https://faucet.aglais.quip.network/request \
   -d '{"dest": "<your address>"}'
 ```
 
-Your address is the `account_id_hex` field of your keystore file. Each request sends one drip. A `429` with `retry_after_seconds` means the address was funded seconds ago, so wait that long and retry; a `429` without it means a request for the address is still in flight. A `403` means the address already holds more than one drip; it can draw again once spending takes it back below that.
+Your address is the `account_id_hex` field of your keystore file. Each request sends one drip. Amounts in the response are in planck (1 AGLS is 1,000,000,000,000 planck). A `429` with `retry_after_seconds` means the address was funded seconds ago, so wait that long and retry; a `429` without it means a request for the address is still in flight. A `403` means the address already holds more than one drip; it can draw again once spending takes it back below that.
 
 ## What makes a set of answers acceptable
 
-Miners do not submit one answer; they submit a set of candidate answers. When you post a job you can set three quality floors, each optional:
+Miners do not submit one answer; they submit a set of candidate answers. When you post a job you can set three quality floors, each optional and unset by default; pass them as `min_solutions=`, `max_energy=` and `min_diversity=`:
 
 * **A minimum number of valid answers.** The job does not settle for a single lucky sample.
 * **An energy threshold.** Answers above the threshold do not count as good.
 * **A diversity floor.** The answers in the set must genuinely differ from one another.
 
-Diversity is measured pairwise across the submitted set, using a distance that accounts for the mirror symmetry of Ising models (flipping every spin in an answer produces the same energy, so a flipped copy does not count as different). The practical effect is that a miner cannot pad a submission with twenty copies of the same answer: duplicates collapse to one, and a set that fails your floors is rejected.
+Diversity is measured pairwise across the answers the chain keeps, using a distance that accounts for the mirror symmetry of Ising models (an answer and its copy with every spin flipped count as zero distance apart; for a model without biases the two also have the same energy). Identical answers are also zero distance apart, so a set made of copies of one answer scores zero, and a set below a job's diversity floor is rejected.
 
 ## Placed or native
 
@@ -176,9 +176,9 @@ From your `solve()` call to the answer coming back:
 1. **You post the job with a bid.** The solver encodes your model, places it onto the target topology unless native mode is on, checks that your account can cover the reward plus the transaction fee, and submits the job to the Quip job mempool. Your reward is reserved on-chain, held in escrow until the job resolves.
 2. **A miner picks it up.** The open order is visible to miners on the network's optimization subnet, which spans CPU, graphics processing unit (GPU), and quantum annealing hardware. By default any registered solver may compete; you can instead restrict a job to named miners or to particular hardware types.
 3. **The chain verifies answers.** Every submitted answer is checked on-chain against your problem: spins must be minus one or plus one, the energy is recomputed from your coefficients, diversity is computed across the set, and your quality floors are enforced. Miners cannot grade their own homework.
-4. **Competition runs on a clock.** Each job carries a hard deadline, measured in blocks. When the first valid solution arrives, a shorter competition window opens so that other miners have a fair chance to beat it. The order closes at whichever comes first, the hard deadline or the end of that window.
+4. **Competition runs on a clock.** Each job carries a hard deadline, measured in blocks. When the first valid solution arrives, a shorter competition window opens so that other miners have a fair chance to beat it. The competition ends at whichever comes first, the hard deadline or the end of that window. The chain then marks the order `Expired` in the block that reaches that point, or a few blocks later when many orders expire at once, and from then on the reward can be claimed, or reclaimed if nobody answered.
 5. **The reward is split.** You choose the split when posting: the single best answer takes the whole reward, or the top answers share it by rank, or the top answers share it equally. In the ranked split the chain orders the answers by energy and pays by position, so the energy values themselves do not set the shares.
-6. **The result comes back to you.** Your `solve()` call polls until the order is final and returns the winning answer as `result.sample` with its energy in `result.energy`. The result is also readable on-chain by order identifier: a client that timed out follows the order with `solver.get_receipt(order_id)`.
+6. **The result comes back to you.** Your `solve()` call polls (by default for up to 600 seconds; set `timeout=` on the solver to change it) until the order is final and returns the winning answer as `result.sample` with its energy in `result.energy`. The result is also readable on-chain by order identifier: a client that timed out follows the order with `solver.get_receipt(order_id)`. A receipt does not decode the answer onto your model yet; to do that from another session, the deprecated `solver.query(order_id, model)` still works until xquad 0.5.0. Pass the same model you submitted, and the same `mapping` and `topology` if you set them, because the answer is decoded against them.
 
 If the order closes with no submissions, `solve()` tries to reclaim the reserved reward and raises `QuipJobFailedError`; if it does not close in time, it raises `QuipTimeoutError`. Both carry the `order_id`. The reclaim is best-effort: if it fails, the error says so, and `solver.get_receipt(order_id).reclaim()` frees the reward later. A `QuipTimeoutError` raised while waiting carries the order's receipt as `.receipt`. An order sent with `submit()` is never reclaimed on its own; only `solve()` reclaims an unanswered order by itself. The fee is not refunded. The [Failure Taxonomy](/docs/xquad/solving/quip-network.html#failure-taxonomy) lists every error the solver raises.
 
