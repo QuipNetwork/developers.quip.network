@@ -83,7 +83,7 @@ console.log("tampered:", shrincs.verify(signature, other, keys.publicKeyCommitme
 console.log("slots left:", keys.stateful.remaining);
 ```
 
-Each run prints `valid: true` and `tampered: false` and uses one of the key's 16 signing slots. Three rules carry over to real code:
+Each run prints `valid: true` and `tampered: false` and uses one of the 16 signing slots this example key was created with. Once all 16 are used, `sign()` throws, so delete `shrincs-key.bin` to start again with a new key. Three rules carry over to real code:
 
 * `shrincs.sign()` takes exactly 32 bytes, so hash your message first.
 * `sign()` advances the key state in place. Save the state before the signature leaves your process, and never sign from an older copy of it or from two processes at once; [Quip Accounts](../interlock/quip-accounts.md#if-you-build-your-own-signer-track-your-slots) explains why.
