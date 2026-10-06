@@ -17,7 +17,7 @@ Check the genesis hash, not the chain ID:
 0x542a9915acf840b8940d35ca6de242f669a0c6e3b40f9a8d8c14b9bf7b8ebecb
 ```
 
-Aglais was relaunched from a new genesis on runtime 119 in October 2026. The EVM chain ID, 20033 (`0x4e41`), is the same on the relaunched chain, on Aglais before the relaunch, and on the retired test network before that, so a chain ID check can pass against the wrong network. The chain spec's `id` field is still `quip_testnet` for the same reason: it names the on-disk database path.
+Aglais was relaunched from a new genesis on runtime 119 in October 2026. The EVM chain ID, 20033 (`0x4e41`), is the same on the relaunched chain, on Aglais before the relaunch, and on the retired test network before that, so a chain ID check can pass against the wrong network. The chain spec's `id` field is also still `quip_testnet`; it names the on-disk database path.
 
 ## EVM endpoint
 
@@ -38,7 +38,7 @@ The EVM runs on `pallet-revive`, and its history starts at block 0.
 
 Because the EVM runs on `pallet-revive`, a few things behave differently from Ethereum:
 
-* **Gas units are not Ethereum's.** `eth_estimateGas` for a plain transfer returns well over a million gas rather than 21,000, and deploying a small storage contract has used 733,107,955 gas. Always estimate gas; do not hard-code limits.
+* **Gas units are not Ethereum's.** `eth_estimateGas` for a plain transfer returns well over a million gas rather than 21,000, and estimates for deploying even a tiny contract run to hundreds of millions of gas. Always estimate gas; do not hard-code limits.
 * **The block gas limit is a placeholder.** Blocks report `gasLimit` as `0xffffffffffffffff`.
 * **Some methods are not served.** `txpool_status` and `eth_getProof` return `-32601 Method not found`, so tools that depend on `eth_getProof`, such as `cast codehash`, fail. To compare deployed code, hash it instead: `cast keccak $(cast code <address> --rpc-url https://evm-rpc.aglais.quip.network)`.
 
@@ -60,7 +60,7 @@ AGLS uses 12 decimals on the Substrate side and 18 on the EVM side, so convert a
 
 Substrate transactions on Aglais carry a hybrid signature, `HybridTxSignature` (sr25519 plus FN-DSA-512), which stock signers such as polkadot.js and Python's `substrate-interface` cannot produce. In Python, `pip install "xquad[quip]"` installs the `quip-signer` extension, and `SolverQuip` uses it to sign its transactions.
 
-Reading the chain with a stock client also fails: the runtime serves Metadata V16, and `substrate-interface` decodes at most V14. `xqsa.quip.metadata.connect()` returns a `substrate-interface` client that requests V14 metadata instead:
+Reading the chain with Python's stock `substrate-interface` client also fails: the runtime serves Metadata V16, and `substrate-interface` decodes at most V14. `xqsa.quip.metadata.connect()` returns a `substrate-interface` client that requests V14 metadata instead:
 
 ```python
 from xqsa.quip.metadata import connect
@@ -80,7 +80,7 @@ curl -X POST https://faucet.aglais.quip.network/request \
   -d '{"dest": "<your address>"}'
 ```
 
-The destination can be an SS58 address, a `0x`-prefixed 64-character hex account ID, or a `0x`-prefixed 40-character EVM address. The faucet is an API: call it from a terminal or a server. [Fund your account from the faucet](../compute/submit-a-job.md#fund-your-account-from-the-faucet) explains the error responses.
+The destination can be an SS58 address, a `0x`-prefixed 64-character hex account ID, or a `0x`-prefixed 40-character EVM address. Call it from a terminal or a server, or use the form on [aglais.quip.network](https://aglais.quip.network/#faucet), which requests a drip for you. [Fund your account from the faucet](../compute/submit-a-job.md#fund-your-account-from-the-faucet) explains the error responses.
 
 ## Explorers
 
