@@ -29,6 +29,14 @@ The web app creates Quip Accounts with the current SHRINCS wallet implementation
 
 To try Quip Accounts without real funds, use Base Sepolia and hold Base Sepolia ETH in your EVM wallet for fees. Quip Accounts are not deployed on the Aglais test network, and the Aglais faucet funds AGLS on Aglais only.
 
+## Creating and funding an account
+
+In the web app you pick a network, then choose a passphrase of at least 12 characters that passes a strength check. The passphrase is the account's key: there is no reset and no recovery, so save it (the app offers a backup download) before you continue.
+
+Creating the account is one transaction from your connected wallet to the account factory, preceded by a sign-in message that costs nothing. On Ethereum and Base the factory charges a creation fee in addition to gas, 0.0004 ETH at the time of writing; Base Sepolia charges none. Transfers out of an account also carry a small execute fee (0.000004 ETH on Ethereum and Base at the time of writing), normally taken from the account's balance. Depending on the route the app picks, gas for a transfer is paid from the account or by your connected wallet, and the app shows which. The factory's `creationFee()` and each account's `getExecuteFee()` return the current values.
+
+To fund an account, send assets to its address from any wallet; the app's Deposit view shows the address. The account is a contract, so receiving ETH costs more than the 21,000 gas of a transfer between plain addresses. Wallets that estimate gas handle this, but integrations that hard-code a gas limit should estimate it instead. To send assets out, the web app asks your EVM wallet to sign the transfer's authorization hash.
+
 ## One account, two doors
 
 Quip Network has two clients for the same account: the web application at [account.quip.network](https://account.quip.network/) and a browser extension, which has not been released yet. They are two doors into one account, not two wallets. The account itself is the contract on chain. Both clients read the same balances and history and produce signatures for the same account, so nothing you create through one client is trapped in the other.
