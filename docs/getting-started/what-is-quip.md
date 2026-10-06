@@ -32,8 +32,8 @@ For why the network is built this way, see [Motivation](../basics/motivation.md)
 
 ### 2.1. QUIP Account
 
-* Deposit on a supported chain → vault ID & first post-quantum public key.
-* Each action signed with the next hash-based key → immutable hash-chain of ownership.
+* Deposit on a [supported chain](../interlock/quip-accounts.md#where-quip-accounts-run-today) → vault ID & first post-quantum public key.
+* Each stateful action, such as a transfer, signed with the next unused signing slot of that key; rotate to a fresh key before the slots run out.
 * Safe through host-chain reorgs; can always withdraw back to native chain.
 
 ### 2.2. Interlock

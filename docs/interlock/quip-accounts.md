@@ -19,7 +19,7 @@ A factory contract creates each account, and the account's address is derived de
 
 ## Where Quip Accounts run today
 
-The web app creates Quip Accounts on these chains:
+The web app creates Quip Accounts with the current SHRINCS wallet implementation on these chains:
 
 | Chain | Chain ID | Kind |
 | --- | --- | --- |
