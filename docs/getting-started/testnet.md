@@ -11,7 +11,7 @@ Aglais is the Quip test network. Its token, AGLS, is a test token with no value,
 
 ## Identify the chain by its genesis hash
 
-Check the genesis hash, not the chain ID:
+Check the genesis hash, not the chain ID. This is the Substrate genesis hash, returned by `chain_getBlockHash(0)` on the Substrate JSON-RPC; the EVM JSON-RPC reports a different hash for block 0, so compare against the Substrate value:
 
 ```
 0x542a9915acf840b8940d35ca6de242f669a0c6e3b40f9a8d8c14b9bf7b8ebecb
