@@ -42,7 +42,7 @@ flowchart LR
     class A,S quip
 ```
 
-The account and swap contracts are deployed onto the supported chains themselves, so your assets never leave the chain they live on. QuipSwap's trades are sealed by the QUIP interlock, the shared-secret construction the protocol is named for; [QuipSwap](quipswap.md#the-swap-lifecycle-commit-execute-reclaim) explains how one secret settles both sides.
+The account and swap contracts are deployed onto the supported chains themselves, so your assets never leave the chain they live on. QuipSwap's trades are sealed by the QUIP interlock, the shared-secret construction the protocol is named for; [QUIP: The Quantum Unit Interlock Pathway](../basics/quip-the-quantum-unit-interlock-pathway.md) explains it, and [QuipSwap](quipswap.md#the-swap-lifecycle-commit-execute-reclaim) shows how one secret settles both sides.
 
 Unlike most Web3 platforms, Quip's atomic swaps require no bridge. The swap carries the value between chains, so there is no bridge for anyone to attack and no third-party bridge contract for Quip to depend on.
 
