@@ -70,6 +70,7 @@ If you integrate at the level of the signing libraries rather than through the Q
 * Record which slots have been consumed, and update the record before you broadcast, not after.
 * Never sign two different messages with the same slot. The account refuses a slot it has already recorded as used, but a signer can still produce a second signature with it, and two signatures from one slot can let others forge new ones.
 * Treat the slot budget as a finite resource and plan for rotation to a fresh key bundle well before the budget runs out.
+* If every slot is used, the break-glass path can still install a fresh key bundle: it signs with the stateless key and uses no slot. In `@quip.network/ethereum-sdk` this is `recoverWallet()`.
 
 The specific size of the slot budget is an implementation parameter and is not documented here. With `@quip.network/ethereum-sdk`, the account creator chooses it at key generation through the required `maxSignatures` parameter. Design your integration to read the budget from the account rather than assume it.
 
