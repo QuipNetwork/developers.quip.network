@@ -25,12 +25,11 @@ A Rust core does the execution. Python packages wrap it and add the modeling and
 | --- | --- | --- |
 | `xqvm` | Rust | The VM interpreter, opcode table, and bytecode codec. Builds `no_std + alloc`, so it also runs inside WASM runtimes and Substrate pallets |
 | `xqasm` | Rust | Assembler for the `.xqasm` text format |
-| `xqcli` | Rust | The `xquad` command: `asm`, `dism`, `run`, `verify` |
 | `xqffi` | Python | PyO3 bindings that expose `xqvm` and `xqasm` to Python |
 | `xqvm_py` | Python | Pure-Python reference VM, used as the conformance oracle |
 | `xqcp` | Python | Constraint-programming DSL that compiles to `.xqasm` |
 | `xqsa` | Python | Solver adapters for every supported backend |
-| `xquad` | Python | Umbrella package with the interactive `Program` / `Session` / `RunResult` API |
+| `xquad` | Python | Umbrella package with the interactive `Program` / `Session` / `RunResult` API and the `xquad` command: `xquad vm asm`, `dis`, `run`, `check` |
 
 A written specification defines every behavior, and CI runs each conformance vector on both the Rust VM and the Python reference VM. If the two disagree, the build fails.
 
@@ -49,9 +48,10 @@ Extras compose: `pip install "xquad[cuda,dwave]"`. Prebuilt wheels for the `xqff
 ## Getting started
 
 ```sh
-pip install xquad          # Python toolchain
-cargo install xqcli        # the `xquad` binary
+pip install xquad          # Python toolchain and the `xquad` command
 ```
+
+The `xquad` command replaced the Rust `xqcli` binary in v0.4.5. If you installed `xqcli` with Cargo, run `cargo uninstall xqcli` so the old binary does not shadow `xquad` on your `PATH`.
 
 The full documentation covers installation, modeling, the instruction set, worked examples for a dozen classic problems, and the reference for every package.
 
