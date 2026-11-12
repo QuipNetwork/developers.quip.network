@@ -21,19 +21,17 @@ However, sometimes contracts may require token allowances, specialized permissio
 
 ## Install
 
-The packages below are published in the public registries. Pre-release npm packages use the named distribution tags so the install command continues to select the current build in that release channel.
+The packages below are published in the public registries.
 
 ### JavaScript and TypeScript (npm)
 
-{% hint style="danger" %}
-Install with the tags shown below. A plain `npm install` resolves the `latest` tag, which for these packages points at builds from 2025 that predate the current signature scheme.
-{% endhint %}
+A plain `npm install` resolves the `latest` tag, which for all three packages is now a stable release of the current generation: `ethereum-sdk` 1.0.6, `quip-swap-sdk` 0.1.1 and `hashsigs-wasm` 0.2.1. The older `beta` and `rc` tags point at the prereleases that came before them.
 
 | Package | Install | What it is |
 | --- | --- | --- |
-| `@quip.network/ethereum-sdk` | `npm install @quip.network/ethereum-sdk@beta` | The account client for EVM chains. Use the `beta` tag for the current generation; `latest` still points to the earlier generation. The beta has no root export: import from a subpath such as `@quip.network/ethereum-sdk/v1/shrincs`. |
-| `@quip.network/quip-swap-sdk` | `npm install @quip.network/quip-swap-sdk@beta viem` | The QuipSwap client: terms and asset builders, schedule validation, a typed `Omnibus` client and event decoders. Prerelease; use the `beta` tag, as `latest` points to an older beta. See [Integrating](../quipswap/integrating.md). |
-| `@quip.network/hashsigs-wasm` | `npm install @quip.network/hashsigs-wasm@rc` | The current hash-based signature signer and verifier (SHRINCS), compiled from the audited Rust implementation to WebAssembly. Works in Node.js. In `0.2.1-rc9`, browser bundlers resolve the package's `browser` export condition, which does not export `loadHashSigs`, so the documented import fails in a browser build; use it from Node.js for now. Use the `rc` tag; `latest` points to an earlier release candidate. |
+| `@quip.network/ethereum-sdk` | `npm install @quip.network/ethereum-sdk` | The account client for EVM chains. The package has no root export: import from a subpath such as `@quip.network/ethereum-sdk/v1/shrincs`. |
+| `@quip.network/quip-swap-sdk` | `npm install @quip.network/quip-swap-sdk viem` | The QuipSwap client: terms and asset builders, schedule validation, a typed `Omnibus` client and event decoders. See [Integrating](../quipswap/integrating.md). |
+| `@quip.network/hashsigs-wasm` | `npm install @quip.network/hashsigs-wasm` | The current hash-based signature signer and verifier (SHRINCS), compiled from the audited Rust implementation to WebAssembly. Works in Node.js. In `0.2.1`, browser bundlers resolve the package's `browser` export condition, which does not export `loadHashSigs`, so the documented import fails in a browser build; use it from Node.js for now. |
 
 ### Python (PyPI)
 
@@ -51,7 +49,7 @@ The Winternitz One-Time Signature (WOTS+) libraries remain published for the ear
 
 ## Sign and verify with SHRINCS
 
-This Node.js example creates a SHRINCS key, signs a 32-byte digest, saves the advanced key state, and verifies the signature. Install the package with `npm install @quip.network/hashsigs-wasm@rc` and save the script as `sign.mjs` in an ES module project:
+This Node.js example creates a SHRINCS key, signs a 32-byte digest, saves the advanced key state, and verifies the signature. Install the package with `npm install @quip.network/hashsigs-wasm` and save the script as `sign.mjs` in an ES module project:
 
 ```js
 import { randomBytes, createHash } from "node:crypto";
@@ -89,6 +87,6 @@ Each run prints `valid: true` and `tampered: false` and uses one of the 16 signi
 * `sign()` advances the key state in place. Save the state before the signature leaves your process, and never sign from an older copy of it or from two processes at once; [Quip Accounts](../interlock/quip-accounts.md#if-you-build-your-own-signer-track-your-slots) explains why.
 * The saved state is the full signing key. Keep it out of version control.
 
-For accounts, `@quip.network/ethereum-sdk@beta` has no root export, so import from a subpath such as `@quip.network/ethereum-sdk/v1/shrincs`. Its wallet client's `execute` call carries `value + maxFee` as the transaction value, paid by the EVM wallet that sends it; any amount above the live fee stays in the Quip Account.
+For accounts, `@quip.network/ethereum-sdk` has no root export, so import from a subpath such as `@quip.network/ethereum-sdk/v1/shrincs`. By default its wallet client's `execute` call carries `value + maxFee` as the transaction value, paid by the EVM wallet that sends it; any amount above the live fee stays in the Quip Account. With `fundFrom: "wallet"` nothing is attached, and the Quip Account's own balance pays `value` and the live fee.
 
 Working with an AI assistant? Every page here has a markdown mirror and the site runs an MCP server: see [Use These Docs with AI](use-with-ai.md).
