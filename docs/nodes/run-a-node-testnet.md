@@ -24,7 +24,7 @@ In general, you will need to open port 20049 (the node's dashboard and RPC) and 
 
 ## Stopping and removing a node
 
-If your node is an active validator, leave the active set before you stop it, as [Take your node down for maintenance](run-a-validator-testnet.md#take-your-node-down-for-maintenance) describes: [Run A Validator (TestNet)](run-a-validator-testnet.md) counts 10 minutes or more without producing blocks as an outage.
+If your node is an active validator, leave the active set before you stop it, as [Take your node down for maintenance](run-a-validator-testnet.md#take-your-node-down-for-maintenance) describes: [Run A Validator (TestNet)](run-a-validator-testnet.md) counts 21 minutes or more without producing blocks as an outage.
 
 To stop a docker-compose node, run `down` from the deployment repository with the profile you started it with:
 
