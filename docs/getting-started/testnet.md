@@ -14,10 +14,10 @@ Aglais is the Quip test network. Its token, AGLS, is a test token with no value,
 Check the genesis hash, not the chain ID. This is the Substrate genesis hash, returned by `chain_getBlockHash(0)` on the Substrate JSON-RPC; the EVM JSON-RPC reports a different hash for block 0, so compare against the Substrate value:
 
 ```
-0x542a9915acf840b8940d35ca6de242f669a0c6e3b40f9a8d8c14b9bf7b8ebecb
+0xc7145a3f75f272fd19d27cf4466567f6fd893b87098d6b604078d467590b0e54
 ```
 
-Aglais was relaunched from a new genesis on runtime 119 in October 2026. The EVM chain ID, 20033 (`0x4e41`), is the same on the relaunched chain, on Aglais before the relaunch, and on the retired test network before that, so a chain ID check can pass against the wrong network. The chain spec's `id` field is also still `quip_testnet`; it names the on-disk database path.
+Aglais was relaunched from a new genesis on runtime spec 120 in November 2026, after an earlier relaunch on runtime 119 in October 2026. The EVM chain ID, 20033 (`0x4e41`), is the same on the current chain, on the earlier Aglais chains, and on the retired test network before them, so a chain ID check can pass against the wrong network. The chain spec's `id` field is also still `quip_testnet`; it names the on-disk database path.
 
 ## EVM endpoint
 
