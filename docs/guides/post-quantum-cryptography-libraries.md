@@ -58,4 +58,4 @@ A [July 2026 post on the Quip research forum](https://research.quip.network/t/po
 
 ## Next step
 
-Compare key and signature sizes in [Post-quantum signature schemes for blockchains](post-quantum-signatures-for-blockchains.md), then install `@quip.network/hashsigs-wasm@rc` from the [Quip SDK](../getting-started/quip-sdk.md) page.
+Compare key and signature sizes in [Post-quantum signature schemes for blockchains](post-quantum-signatures-for-blockchains.md), then install `@quip.network/hashsigs-wasm` from the [Quip SDK](../getting-started/quip-sdk.md) page.
