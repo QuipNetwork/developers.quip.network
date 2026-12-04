@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SideNav } from "@/components/SideNav";
+import { SiteFooter } from "@/components/SiteFooter";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CODE, DOCS_HREF as DOCS, NETWORK, SITE } from "@/data/links";
 import { EXPLORER } from "@/data/testnet";
@@ -128,23 +129,9 @@ export default function Home() {
               <Network />
               <Code />
               <Help />
-
-              <footer className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 px-1 pt-1 pb-2 text-[12px] text-(--color-muted)">
-                <span className="font-features-['case']">
-                  © 2026 Quantum Unit Interlock Protocol
-                </span>
-                <span className="font-features-['case']">
-                  Agents:{" "}
-                  <a
-                    href="/llms.txt"
-                    className="underline underline-offset-2 transition-colors duration-150 hover:text-(--color-accent-text)"
-                  >
-                    /llms.txt
-                  </a>
-                </span>
-              </footer>
             </main>
           </div>
+          <SiteFooter currentSite="docs" />
         </div>
       </div>
     </div>
