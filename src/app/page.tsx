@@ -116,12 +116,12 @@ export default function Home() {
             </nav>
           </header>
 
-          <div className="mx-auto flex w-full max-w-[1320px] flex-1 gap-6 px-4 py-4 max-lg:flex-col max-lg:gap-0 max-lg:px-0 max-lg:py-0">
+          <div className="mx-auto flex w-full max-w-[1320px] flex-1 gap-6 px-4 pt-4 pb-24 max-lg:flex-col max-lg:gap-0 max-lg:px-0 max-lg:py-0">
             <div className="w-[172px] shrink-0 max-lg:w-full max-lg:px-4">
               <SideNav items={SECTIONS} />
             </div>
 
-            <main className="flex min-w-0 flex-1 flex-col gap-3 max-lg:px-4 max-lg:py-4">
+            <main className="flex min-w-0 flex-1 flex-col gap-3 max-lg:px-4 max-lg:pt-4 max-lg:pb-16">
               <Masthead />
               <Quickstart />
               <Paths />

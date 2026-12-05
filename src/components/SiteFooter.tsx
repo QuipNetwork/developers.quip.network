@@ -73,7 +73,7 @@ export function SiteFooter({ currentSite }: { currentSite?: QuipSite }) {
     (link) => !currentSite || link.site !== currentSite,
   );
   return (
-    <footer className="flex flex-col gap-4 bg-[#18181b] px-[clamp(20px,5.44601vw-0.422535px,78px)] py-[clamp(60px,53.662px+1.69014vw,78px)] text-left [font-family:'ABC_Favorit',system-ui,sans-serif] text-[14px] leading-[1.35] font-normal tracking-normal text-[#fafafa] antialiased [font-feature-settings:'case']">
+    <footer className="flex flex-col gap-4 bg-[#18181b] dark:border-t dark:border-solid dark:border-[#27272a] dark:bg-fd-background px-[clamp(20px,5.44601vw-0.422535px,78px)] py-[clamp(40px,37.1831px+0.751174vw,48px)] text-left [font-family:'ABC_Favorit',system-ui,sans-serif] text-[14px] leading-[1.35] font-normal tracking-normal text-[#fafafa] antialiased [font-feature-settings:'case']">
       <nav aria-label="Quip Network">
         <ul role="list" className={LIST_CLASS}>
           {siteLinks.map((link) => (
