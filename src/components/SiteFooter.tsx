@@ -26,12 +26,11 @@ const SITE_LINKS: FooterLink[] = [
   },
   { label: "GitHub", href: "https://github.com/quipnetwork" },
   { label: "Discord", href: "https://discord.gg/quipnetwork" },
-  { label: "X", href: "https://x.com/quipnetwork" },
+  { label: "X (Twitter)", href: "https://x.com/quipnetwork" },
 ];
 
 const LEGAL_LINKS: FooterLink[] = [
   { label: "Terms & Privacy", href: "https://quip.network/legal/" },
-  { label: "Security", href: "mailto:infosec@postquant.xyz" },
 ];
 
 const LIST_CLASS =
