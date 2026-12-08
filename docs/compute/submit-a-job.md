@@ -25,7 +25,7 @@ pip install "xquad[quip]"
 The base install of `xqsa` includes a local simulated annealing solver that runs on your central processing unit (CPU), so you can test a model without touching the network or spending anything. The `[quip]` extra adds the two pieces that the network backend, `SolverQuip`, needs: a chain client and a signing extension that produces the hybrid (classical plus post-quantum) signatures Quip transactions require. Every other solver in `xqsa` installs and runs without the extra.
 
 > **Note**
-> The chain interfaces behind the `[quip]` extra may change between releases. The package's own documentation notes that chain metadata and economic parameters can change as well, so expect to update the packages as the network evolves.
+> Pin the package versions you deploy with and read the release notes when you upgrade: chain metadata and economic parameters are updated as the network evolves.
 
 ### Platform support
 
