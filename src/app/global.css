@@ -806,8 +806,11 @@ kbd {
   font-size: 13px;
 }
 
+/* The rail's button rules are for section names. The theme switch in the rail's footer is
+   also a pair of buttons, and these ID-weighted rules would outrank its own colours (QUI-2639),
+   so it is left out. :where() keeps the specificity the rules had. */
 :is(#nd-sidebar, #nd-sidebar-mobile) a,
-:is(#nd-sidebar, #nd-sidebar-mobile) button {
+:is(#nd-sidebar, #nd-sidebar-mobile) button:where(:not([data-theme-option])) {
   font-size: 13px;
   line-height: 1.35;
   padding-block: 6px;
@@ -817,13 +820,13 @@ kbd {
 }
 
 :is(#nd-sidebar, #nd-sidebar-mobile) a:hover,
-:is(#nd-sidebar, #nd-sidebar-mobile) button:hover {
+:is(#nd-sidebar, #nd-sidebar-mobile) button:where(:not([data-theme-option])):hover {
   color: var(--color-fd-foreground);
   background: transparent;
 }
 
 /* Section names, and any link that opens a section. */
-:is(#nd-sidebar, #nd-sidebar-mobile) button,
+:is(#nd-sidebar, #nd-sidebar-mobile) button:where(:not([data-theme-option])),
 :is(#nd-sidebar, #nd-sidebar-mobile) a:has(> svg[data-icon]) {
   font-family: var(--font-mono);
   font-size: 11px;
