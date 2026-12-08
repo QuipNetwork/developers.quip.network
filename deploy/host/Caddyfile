@@ -23,6 +23,13 @@ developers-staging.quip.network {
 	}
 }
 
+# The old docs hostname only redirects into /docs, keeping the path. GitLab Pages served this
+# before, without post-quantum key exchange. The query string is dropped, as it was there.
+docs.quip.network {
+	redir / https://developers.quip.network/docs 301
+	redir https://developers.quip.network/docs{path} 301
+}
+
 # Production, enabled at cutover:
 developers.quip.network {
 	header Strict-Transport-Security "max-age=31536000"
