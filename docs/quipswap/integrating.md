@@ -15,7 +15,7 @@ Open listings are stored off chain by the order book and are read through the or
 
 ## The TypeScript SDK
 
-`@quip.network/quip-swap-sdk` wraps the contract with Solidity-exact hashing, terms and asset builders, schedule validation, a typed client and event decoders. It is a prerelease published under the `beta` dist-tag, so install it with the tag:
+`@quip.network/quip-swap-sdk` wraps the contract with Solidity-exact hashing, terms and asset builders, schedule validation, a typed client and event decoders. It is published under the `beta` dist-tag, so install it with the tag:
 
 ```bash
 npm install @quip.network/quip-swap-sdk@beta viem

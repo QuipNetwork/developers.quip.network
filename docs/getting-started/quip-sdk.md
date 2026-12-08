@@ -21,7 +21,7 @@ However, sometimes contracts may require token allowances, specialized permissio
 
 ## Install
 
-The packages below are published in the public registries. Pre-release npm packages use the named distribution tags so the install command continues to select the current build in that release channel.
+The packages below are published in the public registries under named distribution tags, so the install command continues to select the current build in that release channel.
 
 ### JavaScript and TypeScript (npm)
 
@@ -32,8 +32,8 @@ Install with the tags shown below. A plain `npm install` resolves the `latest` t
 | Package | Install | What it is |
 | --- | --- | --- |
 | `@quip.network/ethereum-sdk` | `npm install @quip.network/ethereum-sdk@beta` | The account client for EVM chains. Use the `beta` tag for the current generation; `latest` still points to the earlier generation. |
-| `@quip.network/quip-swap-sdk` | `npm install @quip.network/quip-swap-sdk@beta viem` | The QuipSwap client: terms and asset builders, schedule validation, a typed `Omnibus` client and event decoders. Prerelease; use the `beta` tag. See [Integrating](../quipswap/integrating.md). |
-| `@quip.network/hashsigs-wasm` | `npm install @quip.network/hashsigs-wasm@rc` | The current hash-based signature signer and verifier (SHRINCS), compiled from the audited Rust implementation to WebAssembly. Works in Node.js and the browser. Use the `rc` tag; `latest` points to an earlier release candidate. |
+| `@quip.network/quip-swap-sdk` | `npm install @quip.network/quip-swap-sdk@beta viem` | The QuipSwap client: terms and asset builders, schedule validation, a typed `Omnibus` client and event decoders. Use the `beta` tag. See [Integrating](../quipswap/integrating.md). |
+| `@quip.network/hashsigs-wasm` | `npm install @quip.network/hashsigs-wasm@rc` | The current hash-based signature signer and verifier (SHRINCS), compiled from the audited Rust implementation to WebAssembly. Works in Node.js and the browser. Use the `rc` tag; `latest` points to an earlier release. |
 
 ### Python (PyPI)
 
