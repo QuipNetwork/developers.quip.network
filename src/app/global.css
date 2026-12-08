@@ -662,13 +662,23 @@ body {
   grid-column: 1 / -1;
   /* Spanning every column, it must not lend its width to the reading column. */
   contain: inline-size;
-  /* Above the sidebar (z-20). The footer sits below the layout, so near the end of a page the
-     sticky sidebar is pushed up with it and must pass under the bar, not over it. Below the
-     mobile drawer (z-40). */
+  /* Above the sidebar (z-20), so nothing in it can ever paint over the bar. Below the mobile
+     drawer (z-40). */
   z-index: 30;
   background: var(--color-fd-background);
   backdrop-filter: none;
   border-color: var(--color-fd-border);
+}
+
+/* The sidebar and the "On this page" rail are sticky and a viewport tall. When the footer is in
+   view they get shorter by the part it covers (FooterInset sets --quip-footer-inset), so their tops
+   stay at the bar's bottom edge instead of being pushed up under it. Both are hidden on phones. */
+#nd-notebook-layout > [data-sidebar-placeholder] {
+  height: calc(var(--fd-docs-height) - var(--fd-docs-row-2) - var(--quip-footer-inset, 0px));
+}
+
+#nd-toc {
+  height: calc(var(--fd-docs-height) - var(--fd-docs-row-3) - var(--quip-footer-inset, 0px));
 }
 
 #nd-subnav a,
