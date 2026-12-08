@@ -47,7 +47,7 @@ SHRINCS is the hash-based scheme in Quip signatures, and Quip uses it only insid
 
 ## Substrate chains
 
-A [July 2026 post on the Quip research forum](https://research.quip.network/t/post-quantum-signature-libraries-for-a-substrate-based-blockchain/14) compares liboqs, CIRCL, BoringSSL and other libraries for a Substrate-based chain. The author recommends liboqs as the backend, Dilithium for consensus, and SPHINCS+ or WOTS+ for transactions, and notes that no post-quantum stack has fully matured. Weigh the liboqs recommendation against the production warning from its maintainers.
+A [July 2026 post on the Quip research forum](https://research.quip.network/t/post-quantum-signature-libraries-for-a-substrate-based-blockchain/14) compares liboqs, CIRCL, BoringSSL and other libraries for a Substrate-based chain. The author recommends liboqs as the backend, Dilithium for consensus, and SPHINCS+ or WOTS+ for transactions. Weigh the liboqs recommendation against the production warning from its maintainers.
 
 ## Choosing a library
 
