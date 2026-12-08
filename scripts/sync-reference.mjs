@@ -38,8 +38,6 @@ const SDKS = [
     description: "Types exported by @quip.network/ethereum-sdk, the account client for EVM chains.",
     intro:
       "TypeScript SDK for post-quantum-secured smart-contract wallets on EVM chains. Only the subpaths below can be imported: the package has no root entry point.",
-    warning:
-      "The package README describes it as in active development and not production-ready: APIs, contract addresses and the on-chain key schema may change between releases.",
     guide: "[SDK guide](/docs/getting-started/quip-sdk)",
     entries: [
       { sub: "v1/shrincs", about: "The current wallet family: the SHRINCS clients." },
@@ -263,7 +261,7 @@ async function sdkBlocks(sdk, program, version, pkgExports) {
   const blocks = [
     prose(`Documented version: ${code(version)}.`),
     prose(sdk.intro),
-    { kind: "warning", title: "Read first", text: sdk.warning },
+    ...(sdk.warning ? [{ kind: "warning", title: "Read first", text: sdk.warning }] : []),
     fence(install, "sh"),
     prose(
       `Generated at build from the type declarations in the published package. A description is the first paragraph of the package's own doc comment, and an export with none shows its type alone. For walkthroughs, see the ${sdk.guide}.`,
