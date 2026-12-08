@@ -39,7 +39,7 @@ const SDKS = [
     intro:
       "TypeScript SDK for post-quantum-secured smart-contract wallets on EVM chains. Only the subpaths below can be imported: the package has no root entry point.",
     warning:
-      "The package README describes it as in active development and not production-ready: APIs, contract addresses and the on-chain key schema may change between releases.",
+      "The package is under active development: APIs, contract addresses and the on-chain key schema may change between releases.",
     guide: "[SDK guide](/docs/getting-started/quip-sdk)",
     entries: [
       { sub: "v1/shrincs", about: "The current wallet family: the SHRINCS clients." },
