@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SideNav } from "@/components/SideNav";
+import { SiteFooter } from "@/components/SiteFooter";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CODE, DOCS_HREF as DOCS, NETWORK, SITE } from "@/data/links";
 import { EXPLORER } from "@/data/testnet";
@@ -115,12 +116,12 @@ export default function Home() {
             </nav>
           </header>
 
-          <div className="mx-auto flex w-full max-w-[1320px] flex-1 gap-6 px-4 py-4 max-lg:flex-col max-lg:gap-0 max-lg:px-0 max-lg:py-0">
+          <div className="mx-auto flex w-full max-w-[1320px] flex-1 gap-6 px-4 pt-4 pb-24 max-lg:flex-col max-lg:gap-0 max-lg:px-0 max-lg:py-0">
             <div className="w-[172px] shrink-0 max-lg:w-full max-lg:px-4">
               <SideNav items={SECTIONS} />
             </div>
 
-            <main className="flex min-w-0 flex-1 flex-col gap-3 max-lg:px-4 max-lg:py-4">
+            <main className="flex min-w-0 flex-1 flex-col gap-3 max-lg:px-4 max-lg:pt-4 max-lg:pb-16">
               <Masthead />
               <Quickstart />
               <Paths />
@@ -128,23 +129,9 @@ export default function Home() {
               <Network />
               <Code />
               <Help />
-
-              <footer className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 px-1 pt-1 pb-2 text-[12px] text-(--color-muted)">
-                <span className="font-features-['case']">
-                  © 2026 Quantum Unit Interlock Protocol
-                </span>
-                <span className="font-features-['case']">
-                  Agents:{" "}
-                  <a
-                    href="/llms.txt"
-                    className="underline underline-offset-2 transition-colors duration-150 hover:text-(--color-accent-text)"
-                  >
-                    /llms.txt
-                  </a>
-                </span>
-              </footer>
             </main>
           </div>
+          <SiteFooter currentSite="docs" />
         </div>
       </div>
     </div>
