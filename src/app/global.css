@@ -662,6 +662,10 @@ body {
   grid-column: 1 / -1;
   /* Spanning every column, it must not lend its width to the reading column. */
   contain: inline-size;
+  /* Above the sidebar (z-20). The footer sits below the layout, so near the end of a page the
+     sticky sidebar is pushed up with it and must pass under the bar, not over it. Below the
+     mobile drawer (z-40). */
+  z-index: 30;
   background: var(--color-fd-background);
   backdrop-filter: none;
   border-color: var(--color-fd-border);
