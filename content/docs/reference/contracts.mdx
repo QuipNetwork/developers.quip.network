@@ -5,35 +5,21 @@ description: Every deployed QuipSwap and Quip Accounts contract address by chain
 
 import { ContractTable } from "@/components/contract-table";
 
-Each network lists the contracts you call first, then the implementations and verifiers behind them. A contract has the same address on every chain it is on, because each is deployed with CREATE3, but an address alone says nothing about the code at it. Check it as [How to verify](#how-to-verify) describes before you rely on it.
+The contracts you call come first, then the implementations and verifiers behind them. A contract has the same address on every chain it is on, because each is deployed with CREATE3, but an address alone says nothing about the code at it. Check it as [How to verify](#how-to-verify) describes before you rely on it.
 
-## Mainnet deployments
+## Deployments
 
-QuipSwap runs on Base. Quip Accounts run on Ethereum and Base.
+<span id="mainnet-deployments" className="scroll-mt-[calc(var(--fd-docs-row-2,96px)+72px)]" /><span id="testnet-deployments" className="scroll-mt-[calc(var(--fd-docs-row-2,96px)+72px)]" />On mainnet, QuipSwap runs on Base, and Quip Accounts run on Ethereum and Base. Testnet contracts hold no value. The QuipSwap order book pairs testnet with testnet only, so cross-chain swaps run between Base Sepolia and OP Sepolia.
 
-### Contracts you call [#mainnet-call]
+You do not send calls to the supporting contracts. Use them to check what a proxy runs or which verifier checks a signature.
 
-<ContractTable network="mainnet" group="call" />
+### Contracts you call
 
-### Supporting contracts [#mainnet-supporting]
+<ContractTable group="call" />
 
-You do not send calls to these. Use them to check what a proxy runs or which verifier checks a signature.
+### Supporting contracts
 
-<ContractTable network="mainnet" group="supporting" />
-
-## Testnet deployments
-
-Testnet contracts hold no value. The QuipSwap order book pairs testnet with testnet only, so cross-chain swaps run between Base Sepolia and OP Sepolia.
-
-### Contracts you call [#testnet-call]
-
-<ContractTable network="testnet" group="call" />
-
-### Supporting contracts [#testnet-supporting]
-
-You do not send calls to these. Use them to check what a proxy runs or which verifier checks a signature.
-
-<ContractTable network="testnet" group="supporting" />
+<ContractTable group="supporting" />
 
 ## How to verify
 

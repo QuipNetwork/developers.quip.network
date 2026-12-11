@@ -483,6 +483,11 @@ body {
   }
 }
 
+/* The next heading's own rule closes a list of contract records; a second rule would double it. */
+.prose table[data-contracts] tbody tr:last-child {
+  border-bottom: 0;
+}
+
 /* A contract record's address and its Copy need the full width: label above value below 1024 px. */
 @media (max-width: 1023px) {
   .prose table[data-contracts] td,

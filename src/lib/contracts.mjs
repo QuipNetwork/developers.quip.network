@@ -141,9 +141,13 @@ export function rowsOf(data, filter = {}) {
 /** @typedef {ReturnType<typeof rowsOf>[number]} ContractRow */
 
 /**
- * The page's view: one record per contract, listing the chains it is on. Rows merge only when
- * address, version and status are all the same, so a chain that ever differs gets a record of
- * its own. The first record keeps the plain anchor; every chain keeps `<contract>-<chain ID>`.
+ * The page's view: one record per contract, listing every chain it is on, mainnet chains first
+ * (the data file's chain order). Rows merge only when address, version and status are all the
+ * same, so a chain that ever differs gets a record of its own, named by its chains.
+ *
+ * Anchors: `<contract>` on the first record and `<contract>-2` and on for a split; every chain
+ * keeps `<contract>-<chain ID>`; and `<contract>-mainnet` and `<contract>-testnet`, from when
+ * the page had a section per network, land on the first record holding a chain of that network.
  *
  * @param {ReturnType<typeof rowsOf>} rows
  */
@@ -157,11 +161,22 @@ export function recordsOf(rows) {
     if (record) record.chains.push(chain);
     else records.set(key, { ...row, key, chains: [chain] });
   }
+  const list = [...records.values()];
+  const count = (id) => list.filter((record) => record.id === id).length;
   const seen = new Map();
-  return [...records.values()].map((record) => {
-    const count = seen.get(record.id) ?? 0;
-    seen.set(record.id, count + 1);
-    return { ...record, anchor: `${record.id}-${record.chain.network}${count ? `-${count + 1}` : ""}` };
+  const claimed = new Set();
+  return list.map((record) => {
+    const index = (seen.get(record.id) ?? 0) + 1;
+    seen.set(record.id, index);
+    const legacy = [...new Set(record.chains.map((chain) => `${record.id}-${chain.network}`))].filter((anchor) => !claimed.has(anchor));
+    for (const anchor of legacy) claimed.add(anchor);
+    const names = record.chains.map((chain) => chain.name);
+    return {
+      ...record,
+      anchor: index === 1 ? record.id : `${record.id}-${index}`,
+      legacyAnchors: legacy,
+      onlyOn: count(record.id) > 1 ? `on ${names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]}` : undefined,
+    };
   });
 }
 
@@ -185,7 +200,7 @@ export function deploymentTableMarkdown(rows) {
     ["Contract", "Network", "Role", "Address", "Version", "Status", "Source", "Audit"],
     rows.map((row) => [
       `${row.product} ${row.label}`,
-      `${row.chain.name}, chain ID ${row.chain.id}`,
+      `${row.chain.name}, chain ID ${row.chain.id}${row.chain.network === "testnet" ? ", testnet" : ""}`,
       `${row.kindLabel}. ${row.role}`,
       `\`${row.address}\` ([${row.chain.explorerName}](${row.explorerUrl}))`,
       `\`${row.version}\``,

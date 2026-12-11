@@ -15,7 +15,7 @@ A Quip Account is a smart contract deployed on the blockchain you already use. I
 
 Nothing about your assets moves to a new network. You keep using the chain, the tokens, and the tooling you already have. Your existing wallet still has a job: it submits transactions to the network and pays the fees. The quantum-resistant signature is what authorizes the movement of assets.
 
-A factory contract creates each account, and the account's address is derived deterministically from its creation inputs rather than assigned at random. The factory, account implementation, paymaster and verifier addresses for each chain are on [Smart contract addresses](/docs/reference/contracts#mainnet-call).
+A factory contract creates each account, and the account's address is derived deterministically from its creation inputs rather than assigned at random. The factory, account implementation, paymaster and verifier addresses for each chain are on [Smart contract addresses](/docs/reference/contracts#contracts-you-call).
 
 ## Where Quip Accounts run today
 

@@ -9,17 +9,17 @@ const COLUMNS = ["Contract", "Address", "Chains", "Role", "Version", "Status", "
 const ANCHOR = "scroll-mt-[calc(var(--fd-docs-row-2,96px)+72px)]";
 
 /*
- * Deployed contracts for one network, from src/data/contracts.mjs: the ones integrators call,
- * or the implementations and verifiers behind them. One record per contract, with the chains it
- * is on, in the docs' records-wide table, the layout DESIGN.md gives tables of addresses. Each
+ * Deployed contracts from src/data/contracts.mjs: the ones integrators call, or the
+ * implementations and verifiers behind them. One record per contract, with every chain it is
+ * on, mainnet first, in the docs' records-wide table, the layout DESIGN.md gives tables of addresses. Each
  * value sits in one span, because the cell is a two-column grid and a loose fragment would take
  * a grid cell of its own. The Markdown twin prints one row per chain instead.
  */
-export function ContractTable({ network, group }: { network: "mainnet" | "testnet"; group: "call" | "supporting" }) {
-  const records = recordsOf(rowsOf(CONTRACT_DATA, { network, callable: group === "call" }));
+export function ContractTable({ group }: { group: "call" | "supporting" }) {
+  const records = recordsOf(rowsOf(CONTRACT_DATA, { callable: group === "call" }));
   return (
     <div className="quip-table">
-      <table data-layout="records-wide" data-contracts={`${network}-${group}`}>
+      <table data-layout="records-wide" data-contracts={group}>
         <thead>
           <tr>
             {COLUMNS.map((column) => (
@@ -32,7 +32,11 @@ export function ContractTable({ network, group }: { network: "mainnet" | "testne
             <tr key={record.key} id={record.anchor} className={ANCHOR}>
               <td data-label="Contract">
                 <span>
+                  {record.legacyAnchors.map((anchor) => (
+                    <span key={anchor} id={anchor} className={ANCHOR} />
+                  ))}
                   <span className="font-normal text-(--color-fd-muted-foreground)">{record.product}</span> {record.label}
+                  {record.onlyOn && <span className="font-normal text-(--color-fd-muted-foreground)"> {record.onlyOn}</span>}
                 </span>
               </td>
               <td data-label="Address">
@@ -47,6 +51,7 @@ export function ContractTable({ network, group }: { network: "mainnet" | "testne
                     <Fragment key={chain.id}>
                       <span id={chain.anchor} className={ANCHOR}>
                         {chain.name}, chain ID {chain.id}
+                        {chain.network === "testnet" && ", testnet"}
                       </span>
                       <a href={chain.explorerUrl} target="_blank" rel="noopener noreferrer">
                         {chain.explorerName}

@@ -15,7 +15,7 @@ QuipSwap has one deployable contract, `Omnibus`. It holds escrowed assets, track
 
 <!-- contracts-table: quipswap -->
 
-Every Quip contract on every chain, with explorer links and how to verify each one, is on [Smart contract addresses](/docs/reference/contracts#mainnet-call).
+Every Quip contract on every chain, with explorer links and how to verify each one, is on [Smart contract addresses](/docs/reference/contracts#contracts-you-call).
 
 The Omnibus and WalletFactory columns come from the deployment registry, `sdk/src/deployments.json`, which is generated from `script/DeployConstants.sol` in the `quip-swap-solidity` repository. The keyed-route verifier is the one the contract owner has activated, read on chain. Base is the only mainnet in the registry. The order book only pairs mainnet with mainnet and testnet with testnet, so on mainnet today every swap is a same-chain swap on Base. Cross-chain swaps run between Base Sepolia and OP Sepolia.
 
@@ -84,4 +84,4 @@ In short, the contract accepts a commit from a Quip account on the wallet route,
 
 ## Source and verification
 
-The source of the Base deployment is verified on Basescan, which the [Base `Omnibus` row](/docs/reference/contracts#omnibus-mainnet) on Smart contract addresses links to. The Quip sources are `src/Omnibus.sol`, `src/TermsLib.sol`, `src/interfaces/IOmnibus.sol` and `src/interfaces/IWalletFactory.sol`, alongside the OpenZeppelin, Solady and hashsigs dependencies they import. They compile with solc 0.8.33 and are licensed AGPL-3.0-or-later.
+The source of the Base deployment is verified on Basescan, which the [Base `Omnibus` row](/docs/reference/contracts#omnibus) on Smart contract addresses links to. The Quip sources are `src/Omnibus.sol`, `src/TermsLib.sol`, `src/interfaces/IOmnibus.sol` and `src/interfaces/IWalletFactory.sol`, alongside the OpenZeppelin, Solady and hashsigs dependencies they import. They compile with solc 0.8.33 and are licensed AGPL-3.0-or-later.

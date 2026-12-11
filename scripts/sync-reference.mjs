@@ -375,9 +375,11 @@ function handWrittenTwin(source, spec) {
     .replace(/^import .*\n+/gm, "")
     .replace(/<Callout type="[^"]*" title="([^"]*)">\n([\s\S]*?)\n<\/Callout>/g, (_, title, text) => `> **${title}**\n>\n> ${text}`)
     .replace(/<FaucetApi path="([^"]+)" method="([^"]+)" \/>/g, (_, route, method) => operationTwin(spec, { path: route, method }))
-    .replace(/<ContractTable network="(mainnet|testnet)" group="(call|supporting)" \/>/g, (_, network, group) =>
-      deploymentTableMarkdown(rowsOf(CONTRACT_DATA, { network, callable: group === "call" })),
-    );
+    .replace(/<ContractTable group="(call|supporting)" \/>/g, (_, group) =>
+      deploymentTableMarkdown(rowsOf(CONTRACT_DATA, { callable: group === "call" })),
+    )
+    // Anchors kept for old links are page markup, not text.
+    .replace(/<span id="[\w-]+"[^>]*\/>/g, "");
   // A heading's custom anchor, "## Title [#id]", is page syntax, not text.
   body = body.replace(/^(#{1,6} .*?) \[#[\w-]+\]$/gm, "$1");
   const leftover = body.match(/<[A-Z][A-Za-z]* [^>]*\/>/);
