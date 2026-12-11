@@ -55,13 +55,14 @@ export const CONTRACT_DATA = parseContractData({
   ],
   origin: ORIGIN,
   chains: [
-    { id: 8453, name: "Base", network: "mainnet", explorer: "https://basescan.org", rpc: "https://mainnet.base.org" },
-    { id: 1, name: "Ethereum", network: "mainnet", explorer: "https://etherscan.io", rpc: "https://ethereum-rpc.publicnode.com" },
-    { id: 84532, name: "Base Sepolia", network: "testnet", explorer: "https://sepolia.basescan.org", rpc: "https://sepolia.base.org" },
+    { id: 8453, name: "Base", network: "mainnet", explorerName: "Basescan", explorer: "https://basescan.org", rpc: "https://mainnet.base.org" },
+    { id: 1, name: "Ethereum", network: "mainnet", explorerName: "Etherscan", explorer: "https://etherscan.io", rpc: "https://ethereum-rpc.publicnode.com" },
+    { id: 84532, name: "Base Sepolia", network: "testnet", explorerName: "Basescan", explorer: "https://sepolia.basescan.org", rpc: "https://sepolia.base.org" },
     {
       id: 11155420,
       name: "OP Sepolia",
       network: "testnet",
+      explorerName: "Etherscan",
       explorer: "https://sepolia-optimism.etherscan.io",
       rpc: "https://sepolia.optimism.io",
     },
@@ -79,6 +80,7 @@ export const CONTRACT_DATA = parseContractData({
   contracts: [
     {
       id: "omnibus",
+      callable: true,
       product: "QuipSwap",
       name: "Omnibus",
       kind: "contract",
@@ -94,6 +96,7 @@ export const CONTRACT_DATA = parseContractData({
     },
     {
       id: "swap-verifier",
+      callable: false,
       product: "QuipSwap",
       name: "SHRINCS256sKeccak verifier",
       kind: "contract",
@@ -108,6 +111,7 @@ export const CONTRACT_DATA = parseContractData({
     },
     {
       id: "wallet-factory",
+      callable: true,
       product: "Quip Accounts",
       name: "WalletFactory",
       kind: "proxy",
@@ -122,6 +126,7 @@ export const CONTRACT_DATA = parseContractData({
     },
     {
       id: "wallet-factory-impl",
+      callable: false,
       product: "Quip Accounts",
       name: "WalletFactory",
       kind: "implementation",
@@ -137,6 +142,7 @@ export const CONTRACT_DATA = parseContractData({
     },
     {
       id: "wallet-impl",
+      callable: false,
       product: "Quip Accounts",
       name: "ShrincsWallet",
       kind: "implementation",
@@ -152,6 +158,7 @@ export const CONTRACT_DATA = parseContractData({
     },
     {
       id: "paymaster",
+      callable: true,
       product: "Quip Accounts",
       name: "ShrincsPaymaster",
       kind: "proxy",
@@ -166,6 +173,7 @@ export const CONTRACT_DATA = parseContractData({
     },
     {
       id: "paymaster-impl",
+      callable: false,
       product: "Quip Accounts",
       name: "ShrincsPaymaster",
       kind: "implementation",
@@ -181,6 +189,7 @@ export const CONTRACT_DATA = parseContractData({
     },
     {
       id: "account-verifier",
+      callable: false,
       product: "Quip Accounts",
       name: "SHRINCS256sKeccak verifier",
       kind: "contract",
@@ -195,6 +204,7 @@ export const CONTRACT_DATA = parseContractData({
     },
     {
       id: "account-verifier-stateless",
+      callable: false,
       product: "Quip Accounts",
       name: "SPHINCSPlusC256sKeccak verifier",
       kind: "contract",

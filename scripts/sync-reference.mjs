@@ -370,12 +370,16 @@ function operationTwin(spec, { path: route, method }) {
 function handWrittenTwin(source, spec) {
   const match = source.match(/^---\n([\s\S]*?)\n---\n/);
   const field = (name) => match[1].match(new RegExp(`^${name}:\\s*(.+)$`, "m"))[1].trim();
-  const body = source
+  let body = source
     .slice(match[0].length)
     .replace(/^import .*\n+/gm, "")
     .replace(/<Callout type="[^"]*" title="([^"]*)">\n([\s\S]*?)\n<\/Callout>/g, (_, title, text) => `> **${title}**\n>\n> ${text}`)
     .replace(/<FaucetApi path="([^"]+)" method="([^"]+)" \/>/g, (_, route, method) => operationTwin(spec, { path: route, method }))
-    .replace(/<ContractTable network="(mainnet|testnet)" \/>/g, (_, network) => deploymentTableMarkdown(rowsOf(CONTRACT_DATA, { network })));
+    .replace(/<ContractTable network="(mainnet|testnet)" group="(call|supporting)" \/>/g, (_, network, group) =>
+      deploymentTableMarkdown(rowsOf(CONTRACT_DATA, { network, callable: group === "call" })),
+    );
+  // A heading's custom anchor, "## Title [#id]", is page syntax, not text.
+  body = body.replace(/^(#{1,6} .*?) \[#[\w-]+\]$/gm, "$1");
   const leftover = body.match(/<[A-Z][A-Za-z]* [^>]*\/>/);
   if (leftover) throw new Error(`No Markdown twin for ${leftover[0]}; teach handWrittenTwin() to print it.`);
   return `# ${field("title")}\n\n${field("description")}\n\n${body.trim()}\n`;

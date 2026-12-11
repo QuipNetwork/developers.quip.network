@@ -20,7 +20,14 @@ const schema = z
     ),
     origin: url,
     chains: z.array(
-      z.object({ id: z.number().int().positive(), name: z.string(), network: z.enum(["mainnet", "testnet"]), explorer: url, rpc: url }),
+      z.object({
+        id: z.number().int().positive(),
+        name: z.string(),
+        network: z.enum(["mainnet", "testnet"]),
+        explorerName: z.string(),
+        explorer: url,
+        rpc: url,
+      }),
     ),
     audits: z.record(
       z.string(),
@@ -32,6 +39,7 @@ const schema = z
         product: z.enum(["QuipSwap", "Quip Accounts"]),
         name: z.string(),
         kind: z.enum(["contract", "proxy", "implementation"]),
+        callable: z.boolean(),
         role: z.string(),
         address,
         chains: z.array(z.number().int()).nonempty(),
@@ -58,6 +66,8 @@ const schema = z
         if (seen.has(key)) issue(`${contract.id}: ${contract.address} is listed twice on chain ${chain}`);
         seen.add(key);
       }
+      if (contract.kind === "proxy" && !contract.callable) issue(`${contract.id}: a proxy is what integrators call`);
+      if (contract.kind === "implementation" && contract.callable) issue(`${contract.id}: an implementation is not called directly`);
       if (contract.audit && !data.audits[contract.audit]) issue(`${contract.id}: unknown audit ${contract.audit}`);
       if (contract.proxy) {
         const proxy = byId.get(contract.proxy);
@@ -87,7 +97,7 @@ const NAME_SUFFIX = { contract: "", proxy: " proxy", implementation: " implement
  * One row per contract and chain, in the data file's order within each chain.
  *
  * @param {ContractData} data
- * @param {{ network?: "mainnet" | "testnet", chains?: number[], ids?: string[] }} [filter]
+ * @param {{ network?: "mainnet" | "testnet", chains?: number[], ids?: string[], callable?: boolean }} [filter]
  */
 export function rowsOf(data, filter = {}) {
   const chains = data.chains.filter(
@@ -95,7 +105,12 @@ export function rowsOf(data, filter = {}) {
   );
   return chains.flatMap((chain) =>
     data.contracts
-      .filter((contract) => contract.chains.includes(chain.id) && (!filter.ids || filter.ids.includes(contract.id)))
+      .filter(
+        (contract) =>
+          contract.chains.includes(chain.id) &&
+          (!filter.ids || filter.ids.includes(contract.id)) &&
+          (filter.callable === undefined || contract.callable === filter.callable),
+      )
       .map((contract) => {
         const audit = contract.audit ? data.audits[contract.audit] : undefined;
         return {
@@ -106,6 +121,7 @@ export function rowsOf(data, filter = {}) {
           label: `${contract.name}${NAME_SUFFIX[contract.kind]}`,
           kind: contract.kind,
           kindLabel: KIND_LABEL[contract.kind],
+          callable: contract.callable,
           role: contract.role,
           chain,
           address: contract.address,
@@ -120,6 +136,33 @@ export function rowsOf(data, filter = {}) {
         };
       }),
   );
+}
+
+/** @typedef {ReturnType<typeof rowsOf>[number]} ContractRow */
+
+/**
+ * The page's view: one record per contract, listing the chains it is on. Rows merge only when
+ * address, version and status are all the same, so a chain that ever differs gets a record of
+ * its own. The first record keeps the plain anchor; every chain keeps `<contract>-<chain ID>`.
+ *
+ * @param {ReturnType<typeof rowsOf>} rows
+ */
+export function recordsOf(rows) {
+  /** @type {Map<string, ContractRow & { key: string, chains: (ContractRow["chain"] & { explorerUrl: string, anchor: string })[] }>} */
+  const records = new Map();
+  for (const row of rows) {
+    const key = [row.id, row.address, row.version, row.status].join("|");
+    const record = records.get(key);
+    const chain = { ...row.chain, explorerUrl: row.explorerUrl, anchor: `${row.id}-${row.chain.id}` };
+    if (record) record.chains.push(chain);
+    else records.set(key, { ...row, key, chains: [chain] });
+  }
+  const seen = new Map();
+  return [...records.values()].map((record) => {
+    const count = seen.get(record.id) ?? 0;
+    seen.set(record.id, count + 1);
+    return { ...record, anchor: `${record.id}-${record.chain.network}${count ? `-${count + 1}` : ""}` };
+  });
 }
 
 /** Every address the site may publish, lowercased: the embargo guard's allowlist. */
@@ -139,13 +182,14 @@ export const NO_AUDIT = "No audit listed";
 /** The reference page's table, as Markdown. Same columns and words as the rendered table. */
 export function deploymentTableMarkdown(rows) {
   return markdownTable(
-    ["Contract", "Network", "Role", "Address", "Version", "Source", "Audit"],
+    ["Contract", "Network", "Role", "Address", "Version", "Status", "Source", "Audit"],
     rows.map((row) => [
       `${row.product} ${row.label}`,
       `${row.chain.name}, chain ID ${row.chain.id}`,
       `${row.kindLabel}. ${row.role}`,
-      `\`${row.address}\` ([explorer](${row.explorerUrl}))`,
-      `\`${row.version}\`, ${row.status.toLowerCase()}`,
+      `\`${row.address}\` ([${row.chain.explorerName}](${row.explorerUrl}))`,
+      `\`${row.version}\``,
+      row.status,
       [`[${row.repo}](${row.sourceUrl})`, row.abi ? `\`${row.abi.name}\` from \`${row.abi.module}\`` : ""].filter(Boolean).join(", "),
       row.audit ? `[${row.audit.name}](${row.audit.report}), source at \`${row.audit.commit}\`` : NO_AUDIT,
     ]),

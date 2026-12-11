@@ -1,19 +1,25 @@
+import { Fragment } from "react";
 import { CONTRACT_DATA } from "@/data/contracts.mjs";
-import { NO_AUDIT, rowsOf } from "@/lib/contracts.mjs";
+import { NO_AUDIT, recordsOf, rowsOf } from "@/lib/contracts.mjs";
 import { CopyAddress } from "./copy-address";
 
-const COLUMNS = ["Contract", "Network", "Role", "Address", "Version", "Source", "Audit"];
+const COLUMNS = ["Contract", "Address", "Chains", "Role", "Version", "Status", "Source", "Audit"];
+
+/* Clears the top bar and the sticky section strip, so a link to a record or a chain lands in view. */
+const ANCHOR = "scroll-mt-[calc(var(--fd-docs-row-2,96px)+72px)]";
 
 /*
- * Deployed contracts for one network, from src/data/contracts.mjs. Rendered as the docs'
- * records-wide table, the layout DESIGN.md gives tables of addresses: label and value at every
- * width. The Markdown twin prints the same rows through deploymentTableMarkdown().
+ * Deployed contracts for one network, from src/data/contracts.mjs: the ones integrators call,
+ * or the implementations and verifiers behind them. One record per contract, with the chains it
+ * is on, in the docs' records-wide table, the layout DESIGN.md gives tables of addresses. Each
+ * value sits in one span, because the cell is a two-column grid and a loose fragment would take
+ * a grid cell of its own. The Markdown twin prints one row per chain instead.
  */
-export function ContractTable({ network }: { network: "mainnet" | "testnet" }) {
-  const rows = rowsOf(CONTRACT_DATA, { network });
+export function ContractTable({ network, group }: { network: "mainnet" | "testnet"; group: "call" | "supporting" }) {
+  const records = recordsOf(rowsOf(CONTRACT_DATA, { network, callable: group === "call" }));
   return (
     <div className="quip-table">
-      <table data-layout="records-wide" data-contracts={network}>
+      <table data-layout="records-wide" data-contracts={`${network}-${group}`}>
         <thead>
           <tr>
             {COLUMNS.map((column) => (
@@ -22,58 +28,68 @@ export function ContractTable({ network }: { network: "mainnet" | "testnet" }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
-            <tr key={row.key} id={`${row.id}-${row.chain.id}`}>
+          {records.map((record) => (
+            <tr key={record.key} id={record.anchor} className={ANCHOR}>
               <td data-label="Contract">
-                {row.product} {row.label}
-              </td>
-              <td data-label="Network">
-                {row.chain.name}, chain ID {row.chain.id}
-              </td>
-              <td data-label="Role">
-                {row.kindLabel}. {row.role}
+                <span>
+                  <span className="font-normal text-(--color-fd-muted-foreground)">{record.product}</span> {record.label}
+                </span>
               </td>
               <td data-label="Address">
                 <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                  <code className="break-all">{row.address}</code>
-                  <span className="flex items-center gap-3">
-                    <CopyAddress address={row.address} label={`${row.chain.name} ${row.label}`} />
-                    <a href={row.explorerUrl} target="_blank" rel="noopener noreferrer">
-                      Explorer
-                    </a>
-                  </span>
+                  <code className="min-w-0 text-[13px] font-medium select-all [overflow-wrap:anywhere] sm:text-[14px]">{record.address}</code>
+                  <CopyAddress address={record.address} label={record.label} />
                 </span>
+              </td>
+              <td data-label="Chains">
+                <span className="grid grid-cols-[max-content_max-content] gap-x-4 gap-y-1">
+                  {record.chains.map((chain) => (
+                    <Fragment key={chain.id}>
+                      <span id={chain.anchor} className={ANCHOR}>
+                        {chain.name}, chain ID {chain.id}
+                      </span>
+                      <a href={chain.explorerUrl} target="_blank" rel="noopener noreferrer">
+                        {chain.explorerName}
+                      </a>
+                    </Fragment>
+                  ))}
+                </span>
+              </td>
+              <td data-label="Role">
+                <span>{record.role}</span>
               </td>
               <td data-label="Version">
                 <span>
-                  <code>{row.version}</code>, {row.status.toLowerCase()}
+                  <code>{record.version}</code>
                 </span>
+              </td>
+              <td data-label="Status">
+                <span>{record.status}</span>
               </td>
               <td data-label="Source">
                 <span>
-                  <a href={row.sourceUrl} target="_blank" rel="noopener noreferrer">
-                    {row.repo}
+                  <a href={record.sourceUrl} target="_blank" rel="noopener noreferrer">
+                    {record.repo}
                   </a>
-                  {row.abi && (
+                  {record.abi && (
                     <>
-                      , <code>{row.abi.name}</code> from <code>{row.abi.module}</code>
+                      , <code className="whitespace-nowrap">{record.abi.name}</code> from{" "}
+                      <code className="whitespace-nowrap">{record.abi.module}</code>
                     </>
                   )}
                 </span>
               </td>
               <td data-label="Audit">
-                <span>
-                  {row.audit ? (
-                    <>
-                      <a href={row.audit.report} target="_blank" rel="noopener noreferrer">
-                        {row.audit.name}
-                      </a>
-                      , source at <code>{row.audit.commit}</code>
-                    </>
-                  ) : (
-                    NO_AUDIT
-                  )}
-                </span>
+                {record.audit ? (
+                  <span>
+                    <a href={record.audit.report} target="_blank" rel="noopener noreferrer">
+                      {record.audit.name}
+                    </a>
+                    , source at <code>{record.audit.commit}</code>
+                  </span>
+                ) : (
+                  <span className="text-(--color-fd-muted-foreground)">{NO_AUDIT}</span>
+                )}
               </td>
             </tr>
           ))}

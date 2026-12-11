@@ -5,19 +5,35 @@ description: Every deployed QuipSwap and Quip Accounts contract address by chain
 
 import { ContractTable } from "@/components/contract-table";
 
-Each row is one contract on one chain. Send calls to the proxies, and to the contracts marked to call directly. An implementation is the code behind a proxy: you need its address only to check what the proxy runs. The same address appears on every chain because each contract is deployed with CREATE3, but an address alone says nothing about the code at it. Check it as [How to verify](#how-to-verify) describes before you rely on it.
+Each network lists the contracts you call first, then the implementations and verifiers behind them. A contract has the same address on every chain it is on, because each is deployed with CREATE3, but an address alone says nothing about the code at it. Check it as [How to verify](#how-to-verify) describes before you rely on it.
 
 ## Mainnet deployments
 
 QuipSwap runs on Base. Quip Accounts run on Ethereum and Base.
 
-<ContractTable network="mainnet" />
+### Contracts you call [#mainnet-call]
+
+<ContractTable network="mainnet" group="call" />
+
+### Supporting contracts [#mainnet-supporting]
+
+You do not send calls to these. Use them to check what a proxy runs or which verifier checks a signature.
+
+<ContractTable network="mainnet" group="supporting" />
 
 ## Testnet deployments
 
 Testnet contracts hold no value. The QuipSwap order book pairs testnet with testnet only, so cross-chain swaps run between Base Sepolia and OP Sepolia.
 
-<ContractTable network="testnet" />
+### Contracts you call [#testnet-call]
+
+<ContractTable network="testnet" group="call" />
+
+### Supporting contracts [#testnet-supporting]
+
+You do not send calls to these. Use them to check what a proxy runs or which verifier checks a signature.
+
+<ContractTable network="testnet" group="supporting" />
 
 ## How to verify
 
