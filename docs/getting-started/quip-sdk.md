@@ -25,7 +25,7 @@ The packages below are published in the public registries. The commands install 
 
 ### JavaScript and TypeScript (npm)
 
-A plain `npm install` resolves the `latest` tag, which for all three packages is now a stable release of the current generation: `ethereum-sdk` 1.0.6, `quip-swap-sdk` 0.1.1 and `hashsigs-wasm` 0.2.1. The older `beta` and `rc` tags point at the prereleases that came before them.
+A plain `npm install` resolves the `latest` tag, which for all three packages is a stable release of the current generation. The `beta` and `rc` tags point at older prereleases.
 
 | Package | Install | What it is |
 | --- | --- | --- |

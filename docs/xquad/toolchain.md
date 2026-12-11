@@ -43,7 +43,7 @@ A written specification defines every behavior, and CI runs each conformance vec
 | D-Wave Advantage | Quantum annealer | `pip install "xquad[dwave]"` |
 | Quip Network | Network-provided solvers | `pip install "xquad[quip]"` |
 
-Extras compose: `pip install "xquad[cuda,dwave]"`. Prebuilt wheels for the `xqffi` bindings exist for Linux only, so on macOS and Windows `pip` builds them from source, which needs a [Rust toolchain](https://rustup.rs).
+Extras compose: `pip install "xquad[cuda,dwave]"`.
 
 ## Getting started
 
