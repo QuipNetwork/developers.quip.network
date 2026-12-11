@@ -37,10 +37,11 @@ const body = `# Quip Network for developers
 
 ## Build applications
 
-- [Quip SDK](${DOCS.sdk}): Key generation, signing, and verification. Install: npm install @quip.network/ethereum-sdk@beta
+- [Quip SDK](${DOCS.sdk}): Key generation, signing, and verification. Install: npm install @quip.network/ethereum-sdk
 - [Quip Accounts](${DOCS.accounts}): Contract-based post-quantum lockboxes secured by hash-based signatures.
 - [QuipSwap](${DOCS.quipswap}): Hash-locked atomic swaps with no bridge and no custodian.
-- [ethereum-sdk on npm](${REGISTRIES.ethereumSdk}): Use the @beta tag; the latest tag is stale at 0.1.7.
+- [Smart contract addresses](${DOCS.contracts}): Every deployed QuipSwap and Quip Accounts contract by chain, with role, version, source and audit, and how to verify each one.
+- [ethereum-sdk on npm](${REGISTRIES.ethereumSdk}): Account SDK for EVM chains.
 - [quip-swap-sdk on npm](${REGISTRIES.quipSwapSdk}): Swap protocol SDK.
 
 ## Run compute jobs

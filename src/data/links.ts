@@ -43,6 +43,7 @@ export const DOCS = {
   token: docs("network/token"),
   runANode: docs("nodes/run-a-node-testnet"),
   miners: docs("nodes/miners"),
+  contracts: docs("reference/contracts"),
 };
 
 /*
