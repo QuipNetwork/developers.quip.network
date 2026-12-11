@@ -23,7 +23,7 @@ The report states that the audit covered three repositories:
 
 The report lists each finding with its severity. Read the findings in the report itself; this page does not summarize them.
 
-The source of the Base deployment is verified on Basescan; see its row on [Smart contract addresses](/docs/reference/contracts#omnibus). It is not the audited commit `b6af8ff2cb`: it includes the remediation made after the audit, in the fix-review commits `bb38f2a60b`, `e8cf43cd2d` and `3f265baf98`, and one later functional change to the wallet-factory gating (commit `46fa73b`, which switched the factory membership check to `commitmentOf`).
+The source of the Base deployment is verified on Basescan; see its record on [Smart contract addresses](/docs/reference/contracts#omnibus). It is not the audited commit `b6af8ff2cb`: it includes the remediation made after the audit, in the fix-review commits `bb38f2a60b`, `e8cf43cd2d` and `3f265baf98`, and one later functional change to the wallet-factory gating (commit `46fa73b`, which switched the factory membership check to `commitmentOf`).
 
 ## Protections in the contract
 

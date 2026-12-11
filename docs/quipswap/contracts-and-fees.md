@@ -84,4 +84,4 @@ In short, the contract accepts a commit from a Quip account on the wallet route,
 
 ## Source and verification
 
-The source of the Base deployment is verified on Basescan, which the [Base `Omnibus` row](/docs/reference/contracts#omnibus) on Smart contract addresses links to. The Quip sources are `src/Omnibus.sol`, `src/TermsLib.sol`, `src/interfaces/IOmnibus.sol` and `src/interfaces/IWalletFactory.sol`, alongside the OpenZeppelin, Solady and hashsigs dependencies they import. They compile with solc 0.8.33 and are licensed AGPL-3.0-or-later.
+The source of the Base deployment is verified on Basescan, which the [Base `Omnibus` record](/docs/reference/contracts#omnibus) on Smart contract addresses links to. The Quip sources are `src/Omnibus.sol`, `src/TermsLib.sol`, `src/interfaces/IOmnibus.sol` and `src/interfaces/IWalletFactory.sol`, alongside the OpenZeppelin, Solady and hashsigs dependencies they import. They compile with solc 0.8.33 and are licensed AGPL-3.0-or-later.

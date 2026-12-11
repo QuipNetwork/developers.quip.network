@@ -5,13 +5,13 @@ description: Every deployed QuipSwap and Quip Accounts contract address by chain
 
 import { ContractTable } from "@/components/contract-table";
 
-The contracts you call come first, then the implementations and verifiers behind them. A contract has the same address on every chain it is on, because each is deployed with CREATE3, but an address alone says nothing about the code at it. Check it as [How to verify](#how-to-verify) describes before you rely on it.
+Each contract is deployed with CREATE3 and has the same address on each of its chains. An address alone says nothing about the code deployed there. Before you rely on a contract, check the code as [How to verify](#how-to-verify) describes.
 
 ## Deployments
 
-<span id="mainnet-deployments" className="scroll-mt-[calc(var(--fd-docs-row-2,96px)+72px)]" /><span id="testnet-deployments" className="scroll-mt-[calc(var(--fd-docs-row-2,96px)+72px)]" />On mainnet, QuipSwap runs on Base, and Quip Accounts run on Ethereum and Base. Testnet contracts hold no value. The QuipSwap order book pairs testnet with testnet only, so cross-chain swaps run between Base Sepolia and OP Sepolia.
+<span id="mainnet-deployments" className="scroll-mt-[calc(var(--fd-docs-row-2,96px)+72px)]" /><span id="testnet-deployments" className="scroll-mt-[calc(var(--fd-docs-row-2,96px)+72px)]" />On mainnet, QuipSwap runs on Base, and Quip Accounts run on Ethereum and Base. On testnet, where contracts hold no value, cross-chain swaps run between Base Sepolia and OP Sepolia because QuipSwap's order book pairs testnet chains only with each other.
 
-You do not send calls to the supporting contracts. Use them to check what a proxy runs or which verifier checks a signature.
+Send calls only to the addresses under Contracts you call. Use the supporting contracts to check what a proxy runs or which verifier checks a signature.
 
 ### Contracts you call
 
@@ -25,27 +25,29 @@ You do not send calls to the supporting contracts. Use them to check what a prox
 
 ### On an explorer or Sourcify
 
-1. Open the address on the chain's explorer from the table and check that it holds code.
-2. Look up the verified source on the explorer's contract tab, or on Sourcify at `https://sourcify.dev/server/v2/contract/<chain ID>/<address>`. A `match` of `exact_match` or `match` means the published source compiles to the code on chain.
-3. Compare the source with the repository in the Source column.
-4. For Omnibus, read `VERSION()` and `WALLET_FACTORY()`. The first returns the version label in the table, and the second the WalletFactory proxy address.
+1. In a contract's record, open the explorer link for your chain and check that the address holds code.
+2. Look up the verified source on the explorer's contract tab, or on Sourcify at `https://sourcify.dev/server/v2/contract/<chain ID>/<address>`. On Sourcify, `exact_match` or `match` in the `match` field means the published source compiles to the code on chain.
+3. Open the repository in the record's Source field and compare its code with the verified source.
+4. For Omnibus, check that `VERSION()` returns the version label in the record and `WALLET_FACTORY()` returns the WalletFactory proxy address.
 
-Not every deployment is verified on both services. If one has no record, try the other, or compare the code on chain with your own build of the source.
+Not every deployment is verified on both services. When one service has no verified source, try the other. You can also build the source yourself and compare the output with the code on chain.
 
 ### Proxies: WalletFactory and ShrincsPaymaster
 
-WalletFactory and ShrincsPaymaster are ERC-1967 proxies. Send calls to the proxy address, using the ABI of its implementation. To see which implementation a proxy runs, read its storage slot `0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc`. On every chain in the tables it holds the implementation address listed for that proxy.
+WalletFactory and ShrincsPaymaster are ERC-1967 proxies, so you call the proxy address with the implementation's ABI. To see which implementation a proxy runs, read the proxy's storage slot `0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc`. On each chain this page covers, that slot holds the implementation address listed for the proxy.
 
-Each Quip account is a proxy of its own. A new account runs the ShrincsWallet implementation listed above. An account created earlier keeps its implementation until its owner upgrades it, so read the account's own slot rather than assume.
+Each Quip account is a separate proxy, and a new account runs the ShrincsWallet implementation listed above. An account created earlier keeps its implementation until the owner upgrades the account, so read that account's slot.
 
 Omnibus and the verifiers are not proxies. A new version of Omnibus is a new deployment at a new address.
 
-The ABIs ship in the SDKs: `omnibusAbi` in `@quip.network/quip-swap-sdk`, and the Quip Accounts ABIs in `@quip.network/ethereum-sdk`. Both SDKs also export the addresses you call, so code can take them from the package instead of from this page.
+You can get the ABIs from the SDKs: `omnibusAbi` in `@quip.network/quip-swap-sdk`, and the Quip Accounts ABIs in `@quip.network/ethereum-sdk`. Both SDKs also export the addresses you call.
 
 ## Audit scope
 
-[Oak Security](https://github.com/oak-security/audit-reports/blob/main/Quip/2026-09-24%20Audit%20Report%20-%20Quip%20v1.0.pdf) published **Security Audit Report: Quip, v1.0** on 24 September 2026. It reviewed source code at one commit in each of three repositories: `quip-swap-solidity` at `b6af8ff2cb`, `ethereum-sdk` at `800fa8d8d1` and `hashsigs-solidity` at `90df8e9ba7`.
+[Oak Security](https://github.com/oak-security/audit-reports/blob/main/Quip/2026-09-24%20Audit%20Report%20-%20Quip%20v1.0.pdf) published **Security Audit Report: Quip, v1.0** on 24 September 2026. The audit reviewed one commit from each of three repositories: `quip-swap-solidity` at `b6af8ff2cb`, `ethereum-sdk` at `800fa8d8d1` and `hashsigs-solidity` at `90df8e9ba7`.
 
-The Audit column names the report only for the contracts our [Security page](/docs/quipswap/security#audit) says it covers: Omnibus, the Quip account, and the SHRINCS and SPHINCS+C verifiers. The report reviews source at those commits, so a deployment can run code that differs from the commit reviewed. For Omnibus on Base, the Security page lists the changes made since. A row that says no audit is listed has no audit on this site.
+Our [Security page](/docs/quipswap/security#audit) says the report covers Omnibus, the Quip account, and the SHRINCS and SPHINCS+C verifiers, and the Audit field names the report for those contracts only. Where a record says "No audit listed", this site names no audit for that contract.
+
+A deployment can run code that differs from the reviewed commit. For Omnibus on Base, the Security page lists the changes made since that commit.
 
 These addresses come from the [QuipSwap deployment registry](https://gitlab.com/quip.network/quip-swap-solidity/-/blob/main/sdk/src/deployments.json) and the [Ethereum SDK's address module](https://gitlab.com/quip.network/ethereum-sdk/-/blob/main/src/v1/shrincs/addresses.ts), and each was confirmed on chain.
