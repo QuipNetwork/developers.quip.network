@@ -57,6 +57,7 @@ import { existsSync, readFileSync, writeFileSync, renameSync } from "node:fs";
 import { loadHashSigs, shrincsKeysToSecretBytes } from "@quip.network/hashsigs-wasm";
 
 const KEY_FILE = "./shrincs-key.bin"; // the full signing state: keep it secret
+const SIGNING_SLOTS = Number(process.env.SIGNING_SLOTS); // how many stateful signatures a new key allows
 const save = (keys) => {
   writeFileSync(`${KEY_FILE}.tmp`, shrincsKeysToSecretBytes(keys), { mode: 0o600 });
   renameSync(`${KEY_FILE}.tmp`, KEY_FILE);
@@ -67,7 +68,7 @@ let keys;
 if (existsSync(KEY_FILE)) {
   keys = shrincsImportSigningKey(new Uint8Array(readFileSync(KEY_FILE)));
 } else {
-  keys = shrincs.keygen(new Uint8Array(randomBytes(32)), 16); // 16 stateful signatures
+  keys = shrincs.keygen(new Uint8Array(randomBytes(32)), SIGNING_SLOTS);
   save(keys);
 }
 
@@ -81,7 +82,7 @@ console.log("tampered:", shrincs.verify(signature, other, keys.publicKeyCommitme
 console.log("slots left:", keys.stateful.remaining);
 ```
 
-Each run prints `valid: true` and `tampered: false` and uses one of the 16 signing slots this example key was created with. Once all 16 are used, `sign()` throws, so delete `shrincs-key.bin` to start again with a new key. Three rules carry over to real code:
+Set `SIGNING_SLOTS` when you first run it, for example `SIGNING_SLOTS=<count> node sign.mjs`. Each run prints `valid: true` and `tampered: false` and uses one of the signing slots this example key was created with. Once all are used, `sign()` throws, so delete `shrincs-key.bin` to start again with a new key. Three rules carry over to real code:
 
 * `shrincs.sign()` takes exactly 32 bytes, so hash your message first.
 * `sign()` advances the key state in place. Save the state before the signature leaves your process, and never sign from an older copy of it or from two processes at once; [Quip Accounts](../interlock/quip-accounts.md#if-you-build-your-own-signer-track-your-slots) explains why.
