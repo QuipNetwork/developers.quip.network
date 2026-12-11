@@ -22,7 +22,7 @@ These layers share the **same token ($QUIP)** and the same validator/miner econo
 Quip delivers **two coupled services**:
 
 1. **Decentralized compute marketplace** – miners solve real optimization jobs instead of wasteful hashes, proving quantum advantage under a single token economy.
-2. **Post-quantum asset security** – hybrid signing through the open-source [pqhybridsign](https://github.com/QuipNetwork/pqhybridsign) library, which always pairs a post-quantum signature (NIST-approved schemes and SHRINCS) with the chain's existing ECDSA or secp256k1 signature, so base security never degrades and the post-quantum protection is additive. On EVM networks this is an ERC-4337 compatible account with verifier contracts audited by Oak Security, compatible with WalletConnect and smart-account dApps.
+2. **Post-quantum asset security** – hybrid signing, which always pairs a post-quantum signature with a classical one, so base security never degrades and the post-quantum protection is additive. The open-source [pqhybridsign](https://github.com/QuipNetwork/pqhybridsign) library pairs ML-DSA-44, Falcon-512 or SHRINCS with an ed25519 or sr25519 signature. On EVM networks this is an ERC-4337 compatible account that requires both a SHRINCS signature and the owner's authorization (a transaction from the owner, or the owner's ECDSA co-signature on the ERC-4337 path), with verifier contracts audited by Oak Security, compatible with WalletConnect and smart-account dApps.
 
 This secures existing value, monetizes idle quantum-classical hardware, and funds open-source quantum research.
 
@@ -32,8 +32,8 @@ For why the network is built this way, see [Motivation](../basics/motivation.md)
 
 ### 2.1. QUIP Account
 
-* Deposit on a supported chain → vault ID & first post-quantum public key.
-* Each action signed with the next hash-based key → immutable hash-chain of ownership.
+* Deposit on a [supported chain](../interlock/quip-accounts.md#where-quip-accounts-run-today) → vault ID & first post-quantum public key.
+* Each stateful action, such as a transfer, signed with the next unused signing slot of that key; rotate to a fresh key before the slots run out.
 * Safe through host-chain reorgs; can always withdraw back to native chain.
 
 ### 2.2. Interlock
