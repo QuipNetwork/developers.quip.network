@@ -45,29 +45,35 @@ export function ContractTable({ network }: { network: "mainnet" | "testnet" }) {
                 </span>
               </td>
               <td data-label="Version">
-                <code>{row.version}</code>, {row.status.toLowerCase()}
+                <span>
+                  <code>{row.version}</code>, {row.status.toLowerCase()}
+                </span>
               </td>
               <td data-label="Source">
-                <a href={row.sourceUrl} target="_blank" rel="noopener noreferrer">
-                  {row.repo}
-                </a>
-                {row.abi && (
-                  <>
-                    , <code>{row.abi.name}</code> from <code>{row.abi.module}</code>
-                  </>
-                )}
+                <span>
+                  <a href={row.sourceUrl} target="_blank" rel="noopener noreferrer">
+                    {row.repo}
+                  </a>
+                  {row.abi && (
+                    <>
+                      , <code>{row.abi.name}</code> from <code>{row.abi.module}</code>
+                    </>
+                  )}
+                </span>
               </td>
               <td data-label="Audit">
-                {row.audit ? (
-                  <>
-                    <a href={row.audit.report} target="_blank" rel="noopener noreferrer">
-                      {row.audit.name}
-                    </a>
-                    , source at <code>{row.audit.commit}</code>
-                  </>
-                ) : (
-                  NO_AUDIT
-                )}
+                <span>
+                  {row.audit ? (
+                    <>
+                      <a href={row.audit.report} target="_blank" rel="noopener noreferrer">
+                        {row.audit.name}
+                      </a>
+                      , source at <code>{row.audit.commit}</code>
+                    </>
+                  ) : (
+                    NO_AUDIT
+                  )}
+                </span>
               </td>
             </tr>
           ))}
