@@ -159,8 +159,6 @@ role and `write_repository`, because `main` restricts pushes to Maintainers.
   the chain was ~11.5 days old, which is too young to tell "the pallet never drops
   a descriptor" from "nothing has been gone long enough to show." Revisit once
   there is more history; the distribution is sparse between 3 and 7 days.
-- npm `latest` for `@quip.network/ethereum-sdk` resolves to a stale 0.1.7, which
-  is why the quickstart pins `@beta`. Unpin once `latest` is current.
 - Three `DOCS.*` paths under `interlock/` now 307 to `quip-interlock-protocol/`.
   They resolve, so links work, but the constants ride a redirect.
 

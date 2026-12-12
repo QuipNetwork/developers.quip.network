@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HeaderSearch } from "@/components/HeaderSearch";
 import { SideNav } from "@/components/SideNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -75,13 +76,15 @@ export default function Home() {
             <span className="border border-(--color-border) px-1.5 pt-1 pb-0.5 [font-family:var(--font-mono)] font-features-['case'] text-[11px] leading-none font-medium tracking-[0.4px] text-(--color-muted) uppercase max-md:hidden">
               Developers
             </span>
+            <HeaderSearch variant="field" />
 
-            <nav className="ml-auto flex items-center gap-4 max-md:gap-3">
+            <nav className="ml-auto flex items-center gap-2 min-[400px]:gap-3 md:gap-4">
+              <HeaderSearch variant="icon" />
               <a
                 href={DOCS.home}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${topLinkClass} max-[359px]:hidden`}
+                className={`${topLinkClass} max-[479px]:hidden`}
               >
                 Docs
               </a>
@@ -89,7 +92,7 @@ export default function Home() {
                 href={EXPLORER.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${topLinkClass} max-[479px]:hidden`}
+                className={`${topLinkClass} max-[519px]:hidden`}
               >
                 Explorer
               </a>
@@ -101,9 +104,9 @@ export default function Home() {
               >
                 GitLab
               </a>
-              {/* Below 480px Explorer gives way to the theme switch, and below 360px Docs does too.
-                  The page still links both (Masthead, Paths). The switch itself always stays,
-                  so a saved choice can always be changed. */}
+              {/* Below 520px Explorer gives way to the search and the theme switch, and below 480px
+                  Docs does too: the search opens the docs. The page still links both (Masthead,
+                  Paths). The switch itself always stays, so a saved choice can always be changed. */}
               <ThemeToggle />
               <a
                 href={NETWORK.feedback}

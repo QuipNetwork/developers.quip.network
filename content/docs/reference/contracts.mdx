@@ -1,0 +1,53 @@
+---
+title: Smart contract addresses
+description: Every deployed QuipSwap and Quip Accounts contract address by chain, with its role, version, source and audit.
+---
+
+import { ContractTable } from "@/components/contract-table";
+
+Each contract is deployed with CREATE3 and has the same address on each of its chains. An address alone says nothing about the code deployed there. Before you rely on a contract, check the code as [How to verify](#how-to-verify) describes.
+
+## Deployments
+
+<span id="mainnet-deployments" className="scroll-mt-[calc(var(--fd-docs-row-2,96px)+72px)]" /><span id="testnet-deployments" className="scroll-mt-[calc(var(--fd-docs-row-2,96px)+72px)]" />On mainnet, QuipSwap runs on Base, and Quip Accounts run on Ethereum and Base. On testnet, where contracts hold no value, cross-chain swaps run between Base Sepolia and OP Sepolia because QuipSwap's order book pairs testnet chains only with each other.
+
+Send calls only to the addresses under Contracts you call. Use the supporting contracts to check what a proxy runs or which verifier checks a signature.
+
+### Contracts you call
+
+<ContractTable group="call" />
+
+### Supporting contracts
+
+<ContractTable group="supporting" />
+
+## How to verify
+
+### On an explorer or Sourcify
+
+1. In a contract's record, open the explorer link for your chain and check that the address holds code.
+2. Look up the verified source on the explorer's contract tab, or on Sourcify at `https://sourcify.dev/server/v2/contract/<chain ID>/<address>`. On Sourcify, `exact_match` or `match` in the `match` field means the published source compiles to the code on chain.
+3. Open the repository in the record's Source field and compare its code with the verified source.
+4. For Omnibus, check that `VERSION()` returns the version label in the record and `WALLET_FACTORY()` returns the WalletFactory proxy address.
+
+Not every deployment is verified on both services. When one service has no verified source, try the other. You can also build the source yourself and compare the output with the code on chain.
+
+### Proxies: WalletFactory and ShrincsPaymaster
+
+WalletFactory and ShrincsPaymaster are ERC-1967 proxies, so you call the proxy address with the implementation's ABI. To see which implementation a proxy runs, read the proxy's storage slot `0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc`. On each chain this page covers, that slot holds the implementation address listed for the proxy.
+
+Each Quip account is a separate proxy, and a new account runs the ShrincsWallet implementation listed above. An account created earlier keeps its implementation until the owner upgrades the account, so read that account's slot.
+
+Omnibus and the verifiers are not proxies. A new version of Omnibus is a new deployment at a new address.
+
+You can get the ABIs from the SDKs: `omnibusAbi` in `@quip.network/quip-swap-sdk`, and the Quip Accounts ABIs in `@quip.network/ethereum-sdk`. Both SDKs also export the addresses you call.
+
+## Audit scope
+
+[Oak Security](https://github.com/oak-security/audit-reports/blob/main/Quip/2026-09-24%20Audit%20Report%20-%20Quip%20v1.0.pdf) published **Security Audit Report: Quip, v1.0** on 24 September 2026. The audit reviewed one commit from each of three repositories: `quip-swap-solidity` at `b6af8ff2cb`, `ethereum-sdk` at `800fa8d8d1` and `hashsigs-solidity` at `90df8e9ba7`.
+
+Our [Security page](/docs/quipswap/security#audit) says the report covers Omnibus, the Quip account, and the SHRINCS and SPHINCS+C verifiers, and the Audit field names the report for those contracts only. Where a record says "No audit listed", this site names no audit for that contract.
+
+A deployment can run code that differs from the reviewed commit. For Omnibus on Base, the Security page lists the changes made since that commit.
+
+These addresses come from the [QuipSwap deployment registry](https://gitlab.com/quip.network/quip-swap-solidity/-/blob/main/sdk/src/deployments.json) and the [Ethereum SDK's address module](https://gitlab.com/quip.network/ethereum-sdk/-/blob/main/src/v1/shrincs/addresses.ts), and each was confirmed on chain.

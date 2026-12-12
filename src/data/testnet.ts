@@ -8,8 +8,11 @@
  * dependencies of each other. If a third surface needs these values, move the
  * file into packages/shared and have both apps import it from there.
  *
- * Only the publicly-published fields are copied. Contract addresses, signature
- * slot numbers, and QVRF interface signatures are embargoed and belong nowhere
+ * Only the publicly-published fields are copied. The QuipSwap and Quip Accounts
+ * deployments are public: they live in ./contracts.mjs, the only place the site
+ * takes a contract address from, and scripts/sync-reference.mjs refuses any
+ * address that file does not list. QVRF contract addresses, QVRF interface
+ * signatures and signature slot numbers are still embargoed and belong nowhere
  * on this site.
  *
  * TWO FIELDS ARE DELIBERATELY NOT MIRRORED. Re-check them on every re-copy,

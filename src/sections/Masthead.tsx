@@ -36,7 +36,7 @@ const AUDIENCE_CHIPS = [
 
 const FACTS = [
   { label: "Chain ID", value: String(EVM.chainId) },
-  { label: "TS SDK", value: "@beta" },
+  { label: "TS SDK", value: "ethereum-sdk" },
   { label: "Python", value: "xquad[quip]" },
   { label: "Updated", value: LAST_UPDATED },
 ];

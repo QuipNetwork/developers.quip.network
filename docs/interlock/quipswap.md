@@ -50,7 +50,7 @@ The maker publishes the full terms and waits for someone to accept them. [The Or
 
 ## Who can start a swap today
 
-The settlement contract accepts a commit on one of two routes. On the wallet route, the commit must come from a Quip account deployed by the Quip wallet factory. On the keyed route, the commit can come from any sender but must carry a valid signature over the exact swap, checked by a signature verifier the contract owner has activated. The QuipSwap order book app uses Quip accounts. See [Who can commit](../quipswap/contracts-and-fees.md#who-can-commit).
+The settlement contract accepts a commit on one of two routes. On the wallet route, the commit must come from a Quip account deployed by the Quip wallet factory. On the keyed route, the commit can come from any sender but must carry a valid signature over the exact swap, checked by a signature verifier the contract owner has activated. The QuipSwap order book app uses Quip accounts. See [Who can commit](../quipswap/contracts-and-fees.md#who-can-commit). The settlement contract and verifier addresses for each chain are on [Smart contract addresses](/docs/reference/contracts#contracts-you-call).
 
 The wallet flow also does work the contract cannot: it can observe both chains, bind you to the intended swap instance, and reject unsafe timing before a commit is sent.
 

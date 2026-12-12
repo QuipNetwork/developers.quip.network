@@ -14,9 +14,12 @@
  * Nothing here is written by hand about an export: a description is the package's own doc
  * comment, and an export with no comment shows its type alone.
  *
+ * The contracts page's tables come from src/data/contracts.mjs, through the same rowsOf() the
+ * page renders with.
+ *
  * Fails closed: on a package subpath no page covers, a pin that differs from what is
- * installed, a faucet spec that disagrees with src/data/testnet.ts, or a contract address
- * reaching any output (see the embargo note in src/data/testnet.ts).
+ * installed, a faucet spec that disagrees with src/data/testnet.ts, or an address reaching any
+ * output that src/data/contracts.mjs does not publish (see the note in src/data/testnet.ts).
  */
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -24,6 +27,8 @@ import { createProject } from "fumadocs-typescript";
 import ts from "typescript";
 import { parse as parseYaml } from "yaml";
 import { createReferenceGenerator, firstParagraph, typeTableOptions } from "../src/lib/reference-tables.mjs";
+import { CONTRACT_DATA } from "../src/data/contracts.mjs";
+import { deploymentTableMarkdown, publishedAddresses, rowsOf } from "../src/lib/contracts.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const contentDir = path.join(root, "content/docs/reference");
@@ -329,7 +334,7 @@ async function toTwin(sdk, blocks, generator) {
   return `${parts.join("\n\n")}\n`;
 }
 
-// ---------- hand-written pages: index and faucet ----------
+// ---------- hand-written pages: index, contracts and faucet ----------
 
 function operationTwin(spec, { path: route, method }) {
   const operation = spec.paths[route]?.[method];
@@ -365,11 +370,20 @@ function operationTwin(spec, { path: route, method }) {
 function handWrittenTwin(source, spec) {
   const match = source.match(/^---\n([\s\S]*?)\n---\n/);
   const field = (name) => match[1].match(new RegExp(`^${name}:\\s*(.+)$`, "m"))[1].trim();
-  const body = source
+  let body = source
     .slice(match[0].length)
     .replace(/^import .*\n+/gm, "")
     .replace(/<Callout type="[^"]*" title="([^"]*)">\n([\s\S]*?)\n<\/Callout>/g, (_, title, text) => `> **${title}**\n>\n> ${text}`)
-    .replace(/<FaucetApi path="([^"]+)" method="([^"]+)" \/>/g, (_, route, method) => operationTwin(spec, { path: route, method }));
+    .replace(/<FaucetApi path="([^"]+)" method="([^"]+)" \/>/g, (_, route, method) => operationTwin(spec, { path: route, method }))
+    .replace(/<ContractTable group="(call|supporting)" \/>/g, (_, group) =>
+      deploymentTableMarkdown(rowsOf(CONTRACT_DATA, { callable: group === "call" })),
+    )
+    // Anchors kept for old links are page markup, not text.
+    .replace(/<span id="[\w-]+"[^>]*\/>/g, "");
+  // A heading's custom anchor, "## Title [#id]", is page syntax, not text.
+  body = body.replace(/^(#{1,6} .*?) \[#[\w-]+\]$/gm, "$1");
+  const leftover = body.match(/<[A-Z][A-Za-z]* [^>]*\/>/);
+  if (leftover) throw new Error(`No Markdown twin for ${leftover[0]}; teach handWrittenTwin() to print it.`);
   return `# ${field("title")}\n\n${field("description")}\n\n${body.trim()}\n`;
 }
 
@@ -389,9 +403,14 @@ async function checkFaucetSpec(spec) {
 
 // ---------- write ----------
 
+const PUBLISHED = publishedAddresses(CONTRACT_DATA);
+
+/** Only the deployments src/data/contracts.mjs lists may be published, and only from there. */
 function assertNoAddress(label, text) {
-  const hit = text.match(/\b0x[0-9a-fA-F]{40}\b/);
-  if (hit) throw new Error(`${label} would publish ${hit[0]}. Contract addresses are embargoed here; see src/data/testnet.ts.`);
+  const hit = [...text.matchAll(/\b0x[0-9a-fA-F]{40}\b/g)].find(([value]) => !PUBLISHED.has(value.toLowerCase()));
+  if (hit) {
+    throw new Error(`${label} would publish ${hit[0]}, which src/data/contracts.mjs does not list. See the note in src/data/testnet.ts.`);
+  }
 }
 
 const pkgJson = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
@@ -448,6 +467,7 @@ await checkFaucetSpec(spec);
 // markdownUrlOf() puts a folder's index beside the folder: /docs/reference.md.
 for (const [slug, output] of [
   ["index", `${twinDir}.md`],
+  ["contracts", path.join(twinDir, "contracts.md")],
   ["faucet", path.join(twinDir, "faucet.md")],
 ]) {
   const twin = handWrittenTwin(await readFile(path.join(contentDir, `${slug}.mdx`), "utf8"), spec);

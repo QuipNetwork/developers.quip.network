@@ -7,7 +7,7 @@ icon: code
 
 # Integrating
 
-This page covers reading QuipSwap from outside the order book: the contract interface, the events that record every swap, and the TypeScript SDK that wraps them. Addresses are on [Contracts and fees](contracts-and-fees.md).
+This page covers reading QuipSwap from outside the order book: the contract interface, the events that record every swap, and the TypeScript SDK that wraps them. Addresses are on [Contracts and fees](contracts-and-fees.md), and every Quip contract is on [Smart contract addresses](/docs/reference/contracts#contracts-you-call).
 
 ## Reading offers
 
