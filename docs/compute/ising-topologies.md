@@ -74,9 +74,11 @@ A registration also records which values that machine's mining puzzles draw from
 
 Those sets bind the mining puzzle. They do not bind your compute job. Your coefficients are submitted as you gave them and are not rejected for falling outside the published sets, for three reasons. The chain does not check them on the compute path. Nothing routes or filters on them, so an out-of-spec value changes nothing about who can pick your job up. And real annealing hardware rescales coefficients onto its own analog range in a way that preserves which answer is best, so a model outside the sets is still solved correctly. The tools warn you once and carry on.
 
-One limit is not advisory. Coefficients travel as whole numbers carrying thousandths, in a 32-bit signed field, so a coefficient above 2,147,483 at natural scale does not fit and is rejected outright. Scale your model down if you reach it: multiplying every coefficient by the same positive number leaves the best answer unchanged.
+One limit is not advisory. Coefficients travel as whole numbers carrying thousandths, in a 32-bit signed field, so a coefficient above 2,147,483 at natural scale does not fit and is rejected outright. The limit applies to the spin-basis values, after the tools convert a binary model. Scale your model down if you reach it: multiplying every coefficient by the same positive number leaves the best answer unchanged.
 
-## Size limits
+## Size limits for registered topologies
+
+These bounds apply when a topology is registered. A compute job does not have the 16-node minimum: the tools reject a model built through their usual setters if it has no nonzero term, so a job has at least one node, and the job mempool caps it at 5,000 nodes and 50,000 edges.
 
 | Limit | Value |
 | --- | --- |

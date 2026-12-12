@@ -15,13 +15,13 @@ Open listings are stored off chain by the order book and are read through the or
 
 ## The TypeScript SDK
 
-`@quip.network/quip-swap-sdk` wraps the contract with Solidity-exact hashing, terms and asset builders, schedule validation, a typed client and event decoders. It is published under the `beta` dist-tag, so install it with the tag:
+`@quip.network/quip-swap-sdk` wraps the contract with Solidity-exact hashing, terms and asset builders, schedule validation, a typed client and event decoders. Install it together with `viem`:
 
 ```bash
-npm install @quip.network/quip-swap-sdk@beta viem
+npm install @quip.network/quip-swap-sdk viem
 ```
 
-`viem` 2.x is a peer dependency. The package is ESM only and licensed AGPL-3.0-or-later. A plain install without `@beta` resolves an older build.
+`viem` 2.x is a peer dependency. The package is ESM only and licensed AGPL-3.0-or-later.
 
 The SDK never holds keys, never signs and never stores the secret. For a Quip account it prepares the exact call (`prepareCommit` returns `{to, value, data}`) and the account's own tooling signs and executes it.
 

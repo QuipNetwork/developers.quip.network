@@ -7,7 +7,7 @@ icon: bullseye-arrow
 
 # Quickstart
 
-The Quip Network protocol is published as open source software on [GitHub](https://github.com/quipnetwork/) and [GitLab](https://gitlab.com/quip.network). There are two things you can do with it today: run a node, and generate quantum-resistant keys. This page covers both.
+The Quip Network protocol is published as open source software on [GitHub](https://github.com/quipnetwork/) and [GitLab](https://gitlab.com/quip.network). You can run a node, generate quantum-resistant keys, and submit optimization jobs to the test network today. This page covers the first two; [Submit Your First Compute Job](../compute/submit-a-job.md) covers the third.
 
 ## Run a node
 
@@ -19,21 +19,21 @@ For more node running options see the [Nodes section](../nodes/run-a-node-testne
 
 ## Generate quantum-resistant keys
 
-Right now there's not much to do other than mine blocks, generate some quantum-resistant keys through our wallets on Ethereum, its L2s, and the Bitcoin L2s Arch and Midl, but we are building out the smart contract layer so you can take advantage of the quantum computers too.
+The web wallet at [account.quip.network](https://account.quip.network/) creates Quip Accounts on Ethereum, Base, and the Base Sepolia test network. You sign in to it with an EVM wallet.
 
 You can generate post-quantum keys to prepare for the smart contract layer by using our wallets at [account.quip.network](https://account.quip.network/) or you can use the libraries below.
 
 ## Use the libraries directly
 
-Quip's hash-based signature implementations, including the Winternitz One-Time Signature (WOTS+) used by the earlier account generation and the SHRINCS scheme used by current accounts, are available as libraries for [rust](https://crates.io/crates/hashsigs-rs), [c++](https://github.com/quipnetwork/hashsigs-cpp), [typescript](https://www.npmjs.com/package/@quip.network/hashsigs), and [solidity](https://www.npmjs.com/package/@quip.network/hashsigs-solidity). If you do not want to use these libraries directly, you can use the interface at [account.quip.network](https://account.quip.network/).
+The current signature scheme, SHRINCS, is published for JavaScript and TypeScript as `@quip.network/hashsigs-wasm`, for Rust as the `hashsigs-rs` crate from 0.2.1 (`cargo add hashsigs-rs` now selects it; the 0.0.x releases are the WOTS+ generation), and the account client as `@quip.network/ethereum-sdk`; the [Quip SDK](quip-sdk.md) page has the install commands. The earlier Winternitz One-Time Signature (WOTS+) libraries for [rust](https://crates.io/crates/hashsigs-rs) (0.0.x), [c++](https://github.com/quipnetwork/hashsigs-cpp), [typescript](https://www.npmjs.com/package/@quip.network/hashsigs), and [solidity](https://www.npmjs.com/package/@quip.network/hashsigs-solidity) remain published for the previous account generation. If you do not want to use these libraries directly, you can use the interface at [account.quip.network](https://account.quip.network/).
 
-All Quip Network libraries and contracts are available for review on [GitHub](https://github.com/QuipNetwork).
+Quip Network libraries and contracts are published for review on [GitLab](https://gitlab.com/quip.network), the canonical host, and most are mirrored to [GitHub](https://github.com/QuipNetwork).
 
 ## Where to go next
 
 If you are new to the network, [What is Quip Network?](what-is-quip.md) explains the two layers and how they relate, and [How Quip Network Fits Together](../interlock/how-quip-fits-together.md) shows the whole system in one diagram.
 
-For building, start from the [Quip SDK](quip-sdk.md). To put a problem in front of the compute network, see [Submit Your First Compute Job](../compute/submit-a-job.md).
+For building, start from the [Quip SDK](quip-sdk.md); [Aglais Test Network](testnet.md) has the test network's connection details. To put a problem in front of the compute network, see [Submit Your First Compute Job](../compute/submit-a-job.md).
 
 {% hint style="info" %}
 Want to learn more about QUIPs from scratch? Head to the [Basics](../basics/quip-the-quantum-unit-interlock-pathway.md) section to learn more.

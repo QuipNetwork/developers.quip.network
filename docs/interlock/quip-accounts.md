@@ -17,11 +17,31 @@ Nothing about your assets moves to a new network. You keep using the chain, the 
 
 A factory contract creates each account, and the account's address is derived deterministically from its creation inputs rather than assigned at random.
 
+## Where Quip Accounts run today
+
+The web app creates Quip Accounts with the current SHRINCS wallet implementation on these chains:
+
+| Chain | Chain ID | Kind |
+| --- | --- | --- |
+| Ethereum | 1 | Mainnet |
+| Base | 8453 | Mainnet |
+| Base Sepolia | 84532 | Test network |
+
+To try Quip Accounts without real funds, use Base Sepolia and hold Base Sepolia ETH in your EVM wallet for fees. Quip Accounts are not deployed on the Aglais test network, and the Aglais faucet funds AGLS on Aglais only.
+
+## Creating and funding an account
+
+In the web app you pick a network, then choose a passphrase of at least 12 characters that passes a strength check. The passphrase is the account's key: there is no reset and no recovery, so save it (the app offers a backup download) before you continue.
+
+Creating the account is one transaction from your connected wallet to the account factory, preceded by a sign-in message that costs nothing. The factory can charge a creation fee in addition to gas. On Ethereum and Base the amount has changed over time; Base Sepolia charges none. Transfers out of an account also carry a small execute fee (0.000004 ETH on Ethereum and Base at the time of writing), normally taken from the account's balance. Depending on the route the app picks, gas for a transfer is paid from the account or by your connected wallet, and the app shows which. The factory's `creationFee()` and each account's `getExecuteFee()` return the current values.
+
+To fund an account, send assets to its address from any wallet; the app's Deposit view shows the address. The account is a contract, so receiving ETH costs more than the 21,000 gas of a transfer between plain addresses. Wallets that estimate gas handle this, but integrations that hard-code a gas limit should estimate it instead. To send assets out, the web app asks your EVM wallet to sign the transfer's authorization hash.
+
 ## One account, two doors
 
-Quip Network provides two clients for the same account: a browser extension and the web application at [account.quip.network](https://account.quip.network/). They are two doors into one account, not two wallets. The account itself is the contract on chain. Both clients read the same balances and history and produce signatures for the same account, so nothing you create through one client is trapped in the other.
+Quip Network has two clients for the same account: the web application at [account.quip.network](https://account.quip.network/) and a browser extension, which has not been released yet. They are two doors into one account, not two wallets. The account itself is the contract on chain. Both clients read the same balances and history and produce signatures for the same account, so nothing you create through one client is trapped in the other.
 
-If your application points users at Quip, route Chrome users to the extension and everyone else to the web app. The web app requires no installation and runs in any modern browser. The extension wraps the same account surface and adds the click-the-icon flow and the decentralised application (dApp) connection surface that Chrome users expect from a wallet.
+If your application points users at Quip, send them to the web app at [account.quip.network](https://account.quip.network/). It requires no installation and runs in any modern browser with an EVM wallet connected.
 
 ## How signing works
 
@@ -48,17 +68,18 @@ This is the one discipline that makes Quip Accounts different from a classical w
 If you integrate at the level of the signing libraries rather than through the Quip clients, you own that state:
 
 * Record which slots have been consumed, and update the record before you broadcast, not after.
-* Never sign two different messages with the same slot. Reusing a slot weakens the one-time scheme it belongs to.
+* Never sign two different messages with the same slot. The account refuses a slot it has already recorded as used, but a signer can still produce a second signature with it, and two signatures from one slot can let others forge new ones.
 * Treat the slot budget as a finite resource and plan for rotation to a fresh key bundle well before the budget runs out.
+* If every slot is used, the break-glass path can still install a fresh key bundle: it signs with the stateless key and uses no slot. In `@quip.network/ethereum-sdk` this is `recoverWallet()`.
 
-The specific size of the slot budget is an implementation parameter and is not documented here. Design your integration to read the budget from the account rather than assume it.
+The specific size of the slot budget is an implementation parameter and is not documented here. With `@quip.network/ethereum-sdk`, the account creator chooses it at key generation through the required `maxSignatures` parameter. Design your integration to read the budget from the account rather than assume it.
 
 ## Signature checks by other contracts are not one-time
 
 Third-party contracts, such as exchanges with off-chain order books or permit-style token approvals, can ask a Quip Account whether it authorized a message through the standard contract-signature interface, ERC-1271 (Ethereum Request for Comments 1271).
 
 {% hint style="danger" %}
-**ERC-1271 checks are view-only and do not consume a slot.** A signature verified through `isValidSignature` remains valid for as long as the key it was made with stays installed on the account. The one-time-use guarantee that applies to every other signature path does **not** apply here. This is a deliberate design choice, not an oversight.
+**ERC-1271 checks are view-only and do not consume a slot.** A signature verified through `isValidSignature` can be checked any number of times until the account's action nonce or key version changes, because the check binds both. Landing almost any signed action, even an empty `execute`, advances the nonce and so invalidates every outstanding ERC-1271 signature, and so does replacing the account's ERC-1271 key. The exception is `markLeavesUsed`, which burns signing slots without advancing the nonce, so outstanding ERC-1271 signatures stay valid. The one-time-use guarantee that applies to every other signature path does **not** apply here. This is a deliberate design choice, not an oversight.
 {% endhint %}
 
 The consequence for integrators: if your protocol assumes a signature can only be used once, you must enforce that yourself. Common approaches are tracking nonces in your own contract, binding signatures to an expiry, or treating the account's verification key as something to be replaced once its signature has served its purpose. Do not assume replay protection on the ERC-1271 surface, because the account does not provide it there.
