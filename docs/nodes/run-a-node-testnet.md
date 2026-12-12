@@ -12,7 +12,7 @@ You can run a quip testnet node using the node manager application:&#x20;
 
 Release candidates have an `-rc` suffix such as `-rc4` and can appear above the newest stable release. For a stable build, pick the newest release without one.
 
-The primary user interface is a graphical user interface which will walk you through and test your environment to ensure you can connect to the network. This tool also has a terminal UI (`quip-node-manager --cli`) that starts and stops the node, runs the environment checks, streams logs, edits the configuration including TLS, shows a health summary, and checks for updates and applies new node images and binaries (a new node manager release is only reported; install it from the releases page). The embedded dashboard is only in the graphical app.
+The primary user interface is a graphical user interface which will walk you through and test your environment to ensure you can connect to the network. This tool also has a command line only terminal UI as well with the same functionality.
 
 ## Running on a Server
 
