@@ -17,7 +17,7 @@ QuipSwap has one deployable contract, `Omnibus`. It holds escrowed assets, track
 
 Every Quip contract on every chain, with explorer links and how to verify each one, is on [Smart contract addresses](/docs/reference/contracts#contracts-you-call).
 
-The Omnibus and WalletFactory columns come from the deployment registry, `sdk/src/deployments.json`, which is generated from `script/DeployConstants.sol` in the `quip-swap-solidity` repository. The keyed-route verifier is the one the contract owner has activated, read on chain. Base is the only mainnet in the registry. The order book only pairs mainnet with mainnet and testnet with testnet, so on mainnet today every swap is a same-chain swap on Base. Cross-chain swaps run between Base Sepolia and OP Sepolia.
+The Omnibus and WalletFactory columns come from the deployment registry, `sdk/src/deployments.json`, which is generated from `script/DeployConstants.sol` in the `quip-swap-solidity` repository. The keyed-route verifier is the one the contract owner has activated on chain. Base is the only mainnet in the registry. The order book only pairs mainnet with mainnet and testnet with testnet, so on mainnet today every swap is a same-chain swap on Base. Cross-chain swaps run between Base Sepolia and OP Sepolia.
 
 Each deployment states what it is on chain. `VERSION()` returns the salt label as right-padded ASCII, and `WALLET_FACTORY()` returns the factory the wallet route trusts. Check both before you trust an address, because a CREATE3 address says nothing about the code deployed at it.
 
