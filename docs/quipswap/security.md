@@ -13,7 +13,7 @@ Oak Security GmbH audited the Quip smart contracts and published its report, **S
 
 [Read the Oak Security audit report (PDF)](https://github.com/oak-security/audit-reports/blob/main/Quip/2026-09-24%20Audit%20Report%20-%20Quip%20v1.0.pdf)
 
-The report states that the audit covered three repositories:
+The audit covered three repositories:
 
 | Repository | Commit reviewed | What it contains |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ The report states that the audit covered three repositories:
 | `quip-swap-solidity` | `b6af8ff2cb` | `Omnibus`, the singleton escrow contract for hashlocked same-chain and cross-chain swaps |
 | `hashsigs-solidity` | `90df8e9ba7` | The hash-based signature verifiers: WOTS+, SHRINCS and SPHINCS+C |
 
-The report lists each finding with its severity. Read the findings in the report itself; this page does not summarize them.
+The report lists each finding with its severity.
 
 The source of the Base deployment is verified on Basescan; see its record on [Smart contract addresses](/docs/reference/contracts#omnibus). It is not the audited commit `b6af8ff2cb`: it includes the remediation made after the audit, in the fix-review commits `bb38f2a60b`, `e8cf43cd2d` and `3f265baf98`, and one later functional change to the wallet-factory gating (commit `46fa73b`, which switched the factory membership check to `commitmentOf`).
 
@@ -38,7 +38,7 @@ The source of the Base deployment is verified on Basescan; see its record on [Sm
 
 ## Known limits
 
-These are properties of the design, stated in the contract and repository documentation.
+These limits are part of the design.
 
 * **Cross-chain commits are not verifiable on chain.** Each chain's contract sees only its own leg. The taker must confirm the proposer's commit on the other chain before committing.
 * **The taker's reaction window is a parameter.** If the proposer reveals late and the taker does not claim before `P.reclaimRelease`, the proposer can end up with both legs. The contract enforces the order of the deadlines; the width of the window, including allowance for clock skew between the two chains, is set when the terms are built.
