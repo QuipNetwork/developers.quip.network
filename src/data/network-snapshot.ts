@@ -29,10 +29,10 @@
  */
 export const NETWORK_SNAPSHOT = {
   chain: "Aglais",
-  takenOn: "2026-12-15",
-  atBlock: 452154,
+  takenOn: "2026-12-17",
+  atBlock: 480914,
   source: "chain storage, read directly from a public bootnode RPC",
-  miners: 780,
+  miners: 805,
   minersWithWins: 24,
   validators: 8,
   topologyNodes: 4560,
