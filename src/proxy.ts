@@ -1,6 +1,6 @@
 import { isMarkdownPreferred } from "fumadocs-core/negotiation";
 import { NextRequest, NextResponse } from "next/server";
-import moved from "@/data/xquad-moved.json";
+import moved from "@/data/xquad-moved.generated.json";
 
 const BOOK = "/docs/xquad";
 
@@ -29,8 +29,10 @@ function redirect(request: NextRequest, pathname: string) {
 
 /*
  * Where an old URL of the XQuad book lives now. It was static mdBook output, so a page was
- * <path>.html and a folder was <dir>/ or <dir>/index.html. Print, table-of-contents and
- * 404 pages, and pages mdBook itself redirected, are in xquad-moved.json.
+ * <path>.html and a folder was <dir>/ or <dir>/index.html. The moved pages are in
+ * xquad-moved.generated.json, which scripts/sync-xquad.mjs works out from xquad's release
+ * history at build, merged with the portal's own entries in xquad-moved.json (print,
+ * table-of-contents and 404 pages, and mdBook's redirect stubs).
  */
 function movedBookPage(pathname: string) {
   if (!pathname.startsWith(`${BOOK}/`)) return undefined;
