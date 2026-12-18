@@ -134,3 +134,9 @@
 /docs/xquad/xqvm/opcodes.html
 /docs/xquad/xqvm/verifier.html
 /docs/xquad/sitemap.xml
+# From v0.4.4, not the v0.5.0 artifact: v0.4.5 renamed these two pages to cli/vm/dis and
+# cli/vm/check, and the redirect stubs it left are xqvm/cli/dis and xqvm/cli/check above.
+/docs/xquad/xqvm/cli/dism.html
+/docs/xquad/xqvm/cli/dism
+/docs/xquad/xqvm/cli/verify.html
+/docs/xquad/xqvm/cli/verify

@@ -50,7 +50,7 @@ const ROOT_TWIN = path.join(projectRoot, "public/docs/xquad.md");
 /* The portal's own moved URLs, and the full table this script writes for src/proxy.ts. */
 const PORTAL_MOVED = path.join(projectRoot, "src/data/xquad-moved.json");
 const MOVED = path.join(projectRoot, "src/data/xquad-moved.generated.json");
-/* Every URL the mdBook site published, frozen from the v0.5.0 artifact. */
+/* Every URL the mdBook site published: the v0.5.0 artifact, plus two v0.4.4 pages. */
 const PUBLISHED_URLS = path.join(projectRoot, "scripts/xquad-urls.txt");
 /* The first release whose book was published: xquad's Pages job (.gitlab/ci/docs.yml) starts
  * at v0.3.2. Earlier tags were never online, so their pages need no redirect, and counting
