@@ -1,3 +1,10 @@
+# P-384 certificate keys. A P-256 key is as strong (128-bit) and chains to the same P-384
+# Let's Encrypt CAs, but scanners that follow NSA's CNSA 1.0 line, such as PQAI, mark P-256
+# down. Caddy keeps a valid certificate until it renews, so a key change shows up then.
+{
+	key_type p384
+}
+
 # The site sets its own Cache-Control, so nothing here caches. Certificates come from Let's
 # Encrypt over HTTP-01 once DNS points here. lb_try_duration holds requests through the few
 # seconds a container takes to restart on an update.
@@ -26,6 +33,7 @@ developers-staging.quip.network {
 # The old docs hostname only redirects into /docs, keeping the path. GitLab Pages served this
 # before, without post-quantum key exchange. The query string is dropped, as it was there.
 docs.quip.network {
+	header Strict-Transport-Security "max-age=31536000"
 	redir / https://developers.quip.network/docs 301
 	redir https://developers.quip.network/docs{path} 301
 }
