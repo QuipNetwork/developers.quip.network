@@ -9,6 +9,7 @@ content/docs
 !content/docs/reference
 public/docs
 public/docs.md
+src/data/xquad-moved.generated.json
 link-health.json
 .geo-cache.json
 Dockerfile

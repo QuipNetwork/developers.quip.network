@@ -8,6 +8,8 @@ src/content/docs/(docs)/
 content/docs/meta.json
 # The XQuad book is converted from its release tag at build by scripts/sync-xquad.mjs.
 content/docs/xquad/
+# ...which also works out the book's moved pages, for src/proxy.ts.
+src/data/xquad-moved.generated.json
 public/docs/
 public/docs.md
 # The geo cache: operator IP -> city. NEVER commit this. Publishing operator
