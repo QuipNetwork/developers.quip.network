@@ -699,8 +699,8 @@ async function main() {
 
 /*
  * A URL the book published has to keep answering when xquad moves the page: src/proxy.ts
- * redirects it, from the table written here. xquad never lists its moves for the portal.
- * They are read from its release history instead:
+ * redirects it, from the table written here. Nobody lists an ordinary move: it is read
+ * from xquad's release history.
  *
  * 1. Published: every route in SUMMARY.md at every release from PUBLISHED_FLOOR to this
  *    tag, plus every URL the mdBook site served (scripts/xquad-urls.txt).
@@ -715,6 +715,8 @@ async function main() {
  * 5. The portal's own entries, src/data/xquad-moved.json: mdBook's print, toc and 404 pages,
  *    and mdBook redirect stubs no SUMMARY.md ever listed. A route xquad also maps must map
  *    to the same page there, or the sync stops: two owners disagreeing is a mistake.
+ *
+ * A target in 4 or 5 can move too. It is then followed to where the page is now.
  *
  * A gone route with no target fails the sync, naming the route and the last release that
  * had it. So does a target that is not a page of this tag.
@@ -749,16 +751,33 @@ async function movedPages(tag, book, summary, current) {
   }
 
   const exceptions = await movedExceptions(tag, book);
-  const xquad = { ...derived, ...exceptions.table };
+  const listed = { ...derived, ...exceptions.table };
+  // A listed target that has itself moved is a gone route, so its new home is listed too.
+  const settle = (targets) =>
+    Object.fromEntries(
+      Object.entries(targets).map(([from, to]) => {
+        const seen = new Set();
+        while (!current.has(to) && Object.hasOwn(listed, to) && !seen.has(to)) {
+          seen.add(to);
+          to = listed[to];
+        }
+        return [from, to];
+      }),
+    );
+  const own = settle(portal);
+  const xquad = settle(listed);
+  const sourceOf = (route) => {
+    if (Object.hasOwn(exceptions.table, route)) return `${tag}'s ${exceptions.source}`;
+    return Object.hasOwn(derived, route) ? "xquad's release history" : "src/data/xquad-moved.json";
+  };
   for (const [from, to] of Object.entries(xquad)) {
-    if (from in portal && portal[from] !== to) {
-      const by = from in exceptions.table ? `${tag}'s ${exceptions.source}` : "xquad's release history";
-      fail(`${by} sends "${from}" to "${to}", but src/data/xquad-moved.json sends it to "${portal[from]}". Remove one.`);
+    if (Object.hasOwn(own, from) && own[from] !== to) {
+      fail(`${sourceOf(from)} sends "${from}" to "${to}", but src/data/xquad-moved.json sends it to "${own[from]}". Remove one.`);
     }
   }
-  const table = Object.fromEntries(Object.entries({ ...portal, ...xquad }).sort(([a], [b]) => a.localeCompare(b)));
+  const table = Object.fromEntries(Object.entries({ ...own, ...xquad }).sort(([a], [b]) => a.localeCompare(b)));
 
-  const unresolved = gone.filter((route) => !(route in table));
+  const unresolved = gone.filter((route) => !Object.hasOwn(table, route));
   if (unresolved.length) {
     const lines = unresolved.map((route) => `  ${route || "(the book root)"}, last published in ${published.get(route)}`);
     fail(
@@ -767,8 +786,8 @@ async function movedPages(tag, book, summary, current) {
     );
   }
   for (const [from, to] of Object.entries(table)) {
-    if (current.has(from)) fail(`"${from}" is redirected to "${to}", but it is still a page at ${tag}.`);
-    if (!current.has(to)) fail(`"${from}" is redirected to "${to}", which is not a page at ${tag}.`);
+    if (current.has(from)) fail(`${sourceOf(from)} sends "${from}" to "${to}", but "${from}" is still a page at ${tag}.`);
+    if (!current.has(to)) fail(`${sourceOf(from)} sends "${from}" to "${to}", which is not a page at ${tag}.`);
   }
 
   console.log(
@@ -824,11 +843,17 @@ async function followRenames(route, releases, current, renamesInto) {
   if (last < 0) return undefined; // Only on the mdBook site, so no SUMMARY.md history.
   for (;;) {
     const target = (await renamesInto(last + 1)).get(route);
-    if (target === undefined || !releases[last + 1].routes.has(target)) return undefined;
-    if (current.has(target)) return target;
-    // Renamed again later: follow it from where the new name vanished.
-    route = target;
-    last += 1;
+    if (target === undefined) {
+      // Not renamed, only unlisted. It may be back in a later release, and move from there.
+      last = releases.findIndex((release, index) => index > last && release.routes.has(route));
+      if (last < 0) return undefined;
+    } else {
+      if (!releases[last + 1].routes.has(target)) return undefined;
+      if (current.has(target)) return target;
+      route = target;
+      last += 1;
+    }
+    // Follow this name to where it next vanished.
     while (releases[last + 1].routes.has(route)) last += 1;
   }
 }

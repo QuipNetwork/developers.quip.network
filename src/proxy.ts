@@ -38,7 +38,7 @@ function movedBookPage(pathname: string) {
   if (!pathname.startsWith(`${BOOK}/`)) return undefined;
   if (pathname === `${BOOK}/sitemap.xml`) return "/sitemap.xml";
   const page = pathname.slice(BOOK.length + 1).replace(/\/+$/, "").replace(/\.html$/, "").replace(/(^|\/)index$/, "");
-  const now = (moved as Record<string, string>)[page] ?? page;
+  const now = Object.hasOwn(moved, page) ? (moved as Record<string, string>)[page] : page;
   const target = now ? `${BOOK}/${now}` : BOOK;
   return target === pathname ? undefined : target;
 }
