@@ -23,6 +23,9 @@ const config = {
   env: { NEXT_PUBLIC_BUILD_DATE: new Date().toISOString().slice(0, 10) },
   reactStrictMode: true,
   poweredByHeader: false,
+  // The proxy in front compresses pages. It leaves /mcp alone, whose replies must not be
+  // buffered, and Next's own gzip would undo that.
+  compress: false,
   // Trailing slashes are handled in src/proxy.ts, which strips them.
   skipTrailingSlashRedirect: true,
   async headers() {
