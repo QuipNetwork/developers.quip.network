@@ -9,7 +9,7 @@ no database or disk, so every replica is identical and a rollback is a tag chang
   optional. The root filesystem can be read-only if `/tmp` and `/app/.next/cache` are tmpfs:
 
       docker run -d --read-only --tmpfs /tmp --tmpfs /app/.next/cache -p 3000:3000 \
-        registry.gitlab.com/quip.network/developers.quip.network:main
+        ghcr.io/quipnetwork/developers.quip.network:main
 
 - **A reverse proxy** (Caddy, Traefik or nginx) with TLS, HTTP/2 and gzip or brotli. It must:
   - forward `Host`, `X-Forwarded-For` and `X-Forwarded-Proto`. `X-Forwarded-For` must be
@@ -104,7 +104,7 @@ First setup, after `sh deploy/host/setup.sh` as root:
 
 ```bash
 # As portal. The deploy token (read_registry) is typed, not pasted into a file.
-podman login --authfile ~/.config/containers/auth.json -u <token user> --password-stdin registry.gitlab.com
+podman login --authfile ~/.config/containers/auth.json -u <token user> --password-stdin ghcr.io
 chmod 600 ~/.config/containers/auth.json
 # The check scripts' bypass token. Both units need it, or they don't start. Whoever runs
 # check:staging sets it as PORTAL_CHECK_TOKEN; read it back with
