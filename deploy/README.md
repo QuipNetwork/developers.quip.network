@@ -71,11 +71,11 @@ sits with the licence rather than the registry.
 The host follows those tags on its own. That must work unattended, because the
 data-refresh bot commits to `main` daily and each commit needs to reach production.
 
-**XQuad releases rebuild production.** xquad's `docs:publish` job starts a pipeline on
-`main` of this project through a pipeline trigger token (Settings, CI/CD). The xquad CI
-variable that holds the URL is still named `NETLIFY_BUILD_HOOK`. The job sends no pipeline
-id, so `scripts/sync-xquad.mjs` publishes the newest release whose book built, which is that
-release. The trigger token and the host's deploy token both expire on 2027-11-06.
+**XQuad releases reach the site with the next build.** Every build runs
+`scripts/sync-xquad.mjs`, which clones `QuipNetwork/xquad` from GitHub and publishes the book
+of its newest tag that has a published GitHub release. An xquad release does not start a
+build here. It goes live with the next push to `main`, which the daily data refresh normally
+brings.
 
 ## Health and monitoring
 
