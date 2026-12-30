@@ -7,13 +7,13 @@ icon: bullseye-arrow
 
 # Quickstart
 
-The Quip Network protocol is published as open source software on [GitHub](https://github.com/quipnetwork/) and [GitLab](https://gitlab.com/quip.network). You can run a node, generate quantum-resistant keys, and submit optimization jobs to the test network today. This page covers the first two; [Submit Your First Compute Job](../compute/submit-a-job.md) covers the third.
+The Quip Network protocol is published as open source software on [GitHub](https://github.com/quipnetwork/) and [GitLab](https://github.com/QuipNetwork). You can run a node, generate quantum-resistant keys, and submit optimization jobs to the test network today. This page covers the first two; [Submit Your First Compute Job](../compute/submit-a-job.md) covers the third.
 
 ## Run a node
 
 If you wish to run a node, you can download the desktop node runner on Windows, Linux, or Mac OSX which will guide you through setting up your environment:\
 \
-[https://gitlab.com/quip.network/quip-node-manager/-/releases](https://gitlab.com/quip.network/quip-node-manager/-/releases)&#x20;
+[https://github.com/QuipNetwork/quip-node-manager/-/releases](https://github.com/QuipNetwork/quip-node-manager/-/releases)&#x20;
 
 For more node running options see the [Nodes section](../nodes/run-a-node-testnet.md), which covers server deployment with docker-compose and building from source.
 
@@ -27,7 +27,7 @@ You can generate post-quantum keys to prepare for the smart contract layer by us
 
 The current signature scheme, SHRINCS, is published for JavaScript and TypeScript as `@quip.network/hashsigs-wasm`, for Rust as the `hashsigs-rs` crate from 0.2.1 (`cargo add hashsigs-rs` now selects it; the 0.0.x releases are the WOTS+ generation), and the account client as `@quip.network/ethereum-sdk`; the [Quip SDK](quip-sdk.md) page has the install commands. The earlier Winternitz One-Time Signature (WOTS+) libraries for [rust](https://crates.io/crates/hashsigs-rs) (0.0.x), [c++](https://github.com/quipnetwork/hashsigs-cpp), [typescript](https://www.npmjs.com/package/@quip.network/hashsigs), and [solidity](https://www.npmjs.com/package/@quip.network/hashsigs-solidity) remain published for the previous account generation. If you do not want to use these libraries directly, you can use the interface at [account.quip.network](https://account.quip.network/).
 
-Quip Network libraries and contracts are published for review on [GitLab](https://gitlab.com/quip.network), the canonical host, and most are mirrored to [GitHub](https://github.com/QuipNetwork).
+Quip Network libraries and contracts are published for review on [GitLab](https://github.com/QuipNetwork), the canonical host, and most are mirrored to [GitHub](https://github.com/QuipNetwork).
 
 ## Where to go next
 

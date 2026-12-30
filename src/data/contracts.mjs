@@ -27,7 +27,7 @@ import { parseContractData } from "../lib/contracts.mjs";
 const QUIPSWAP_CHAINS = [8453, 84532, 11155420];
 const ACCOUNT_CHAINS = [1, 8453, 84532, 11155420];
 
-const ORIGIN = "https://gitlab.com/quip.network";
+const ORIGIN = "https://github.com/QuipNetwork";
 
 const OAK_REPORT =
   "https://github.com/oak-security/audit-reports/blob/main/Quip/2026-09-24%20Audit%20Report%20-%20Quip%20v1.0.pdf";
