@@ -81,7 +81,7 @@ Three consequences follow:
 2. The taker can only claim after the proposer's claim deadline. The proposer reveals first, or the swap does not settle.
 3. The taker's reaction window after the reveal is `P.reclaimRelease − P.claimDeadline`. The contract enforces its position in the schedule. Its width is a parameter the integrator chooses.
 
-The contract checks the order of the deadlines and never their spacing. The QuipSwap SDK checks spacing: its presets are 300 seconds for fast-finality L2s, 1,800 seconds as the default, and 3,600 seconds for congested L1s. Cross-chain, each window is judged against the local chain's `block.timestamp`, so the reaction window also has to absorb the worst-case clock skew between the two chains. The SDK's `validateCrossChainSchedule` takes a `maxClockSkewSeconds` argument for this.
+The contract checks the order of the deadlines and never their spacing. The QuipSwap SDK's planning helpers (`planSameChainSwap` and `validateCrossChainSchedule`) check spacing; `commit()` and `prepareCommit()` do not, so run one of the helpers first. The SDK's presets are 300 seconds for fast-finality L2s, 1,800 seconds as the default, and 3,600 seconds for congested L1s. Cross-chain, each window is judged against the local chain's `block.timestamp`, so the reaction window also has to absorb the worst-case clock skew between the two chains. The SDK's `validateCrossChainSchedule` takes a `maxClockSkewSeconds` argument for this.
 
 ### The schedule the order book builds
 

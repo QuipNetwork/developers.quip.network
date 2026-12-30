@@ -21,8 +21,7 @@ const PATHS: Path[] = [
     runtime: "TypeScript",
     title: "Put a post-quantum lock on assets you already hold",
     body: "A Quip Account is a contract-based lockbox on a chain you already use, secured by hash-based signatures rather than elliptic curves.",
-    command: "npm install @quip.network/ethereum-sdk@beta",
-    note: "Install the @beta tag. The default latest tag still resolves to 0.1.7, published in 2025, and predates the current signer.",
+    command: "npm install @quip.network/ethereum-sdk",
     steps: [
       {
         label: "Quip SDK",

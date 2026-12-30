@@ -12,7 +12,7 @@ Quantum cloud providers bill hardware access per task plus per shot, per second 
 
 ## Billing models by provider
 
-The table summarizes each provider's pricing page as read on November 11, 2026.
+The table summarizes each provider's published pricing as of November 11, 2026.
 
 | Provider | Unit charged | Bill grows with | Free option for development |
 | --- | --- | --- | --- |

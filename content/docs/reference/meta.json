@@ -1,6 +1,6 @@
 {
   "title": "Reference",
-  "description": "SDK types and the faucet API",
+  "description": "SDK types, contract addresses and the faucet API",
   "root": true,
-  "pages": ["index", "ethereum-sdk", "quip-swap-sdk", "faucet"]
+  "pages": ["index", "contracts", "ethereum-sdk", "quip-swap-sdk", "faucet"]
 }

@@ -14,7 +14,7 @@ if [ "$tag" = --unpin ]; then
 else
   printf '%s' "$tag" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9._-]*$' || { echo "not a tag: $tag" >&2; exit 2; }
   mkdir -p "$dir"
-  printf '[Container]\nImage=registry.gitlab.com/quip.network/developers.quip.network:%s\n' "$tag" >"$dir/pin.conf"
+  printf '[Container]\nImage=ghcr.io/quipnetwork/developers.quip.network:%s\n' "$tag" >"$dir/pin.conf"
 fi
 systemctl --user daemon-reload
 systemctl --user restart "$unit"

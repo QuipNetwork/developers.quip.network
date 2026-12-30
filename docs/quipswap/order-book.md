@@ -73,7 +73,7 @@ A listing expires at the time the maker set. An expired listing drops out of the
 
 Both legs of a swap must be on mainnets, or both on testnets. On mainnet that means same-chain swaps on Base. Cross-chain swaps are available between Base Sepolia and OP Sepolia.
 
-This is the asset list in the order book's configuration today. It can change as assets are added or removed.
+The order book's asset list can change as assets are added or removed.
 
 ## Paper mode
 

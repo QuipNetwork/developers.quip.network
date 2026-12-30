@@ -130,11 +130,17 @@ role and `write_repository`, because `main` restricts pushes to Maintainers.
   Reference tree, from the twins their own scripts write, so `prebuild` runs
   those first.
 - **The XQuad book is not in this repo.** `scripts/sync-xquad.mjs` takes its Markdown
-  from the latest xquad release tag at build and writes MDX to `content/docs/xquad/`
+  from the latest xquad release on GitHub at build and writes MDX to `content/docs/xquad/`
   and twins to `public/docs/xquad/`, all ignored build output. `npm run dev` does not
   run it, so run `npm run xquad:sync` once to see the book locally.
   `npm run check:xquad-urls` checks that every URL the old mdBook site published still
   answers.
+- **The book's moved pages are worked out, not listed.** The sync follows renames in
+  xquad's release history and writes the redirect table `src/proxy.ts` uses to
+  `src/data/xquad-moved.generated.json` (ignored). A move a rename cannot show goes in
+  xquad's `docs/book/moved.json`, not here. `src/data/xquad-moved.json` keeps only the
+  portal's own entries, which `npm run dev` and `npm run check` copy to the generated
+  file when no sync has written it.
 - **`npm run build` runs a guard first.** `scripts/check-endpoints.mjs` fails the
   build if a retired endpoint reappears anywhere in `src/`, or if the aglais
   endpoints and genesis hash go missing. It is offline by design and never
@@ -159,8 +165,6 @@ role and `write_repository`, because `main` restricts pushes to Maintainers.
   the chain was ~11.5 days old, which is too young to tell "the pallet never drops
   a descriptor" from "nothing has been gone long enough to show." Revisit once
   there is more history; the distribution is sparse between 3 and 7 days.
-- npm `latest` for `@quip.network/ethereum-sdk` resolves to a stale 0.1.7, which
-  is why the quickstart pins `@beta`. Unpin once `latest` is current.
 - Three `DOCS.*` paths under `interlock/` now 307 to `quip-interlock-protocol/`.
   They resolve, so links work, but the constants ride a redirect.
 

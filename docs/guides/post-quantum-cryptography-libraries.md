@@ -31,7 +31,7 @@ FIPS 206, the standard for FN-DSA, [is still in development](https://csrc.nist.g
 
 * rust-fn-dsa describes its code as a best guess at the draft and warns against expecting backward compatibility.
 * noble-post-quantum implements Falcon Round 3 and expects FN-DSA to be backwards-incompatible with it.
-* pqhybridsign warns that a signature made under a Falcon-512 suite may fail to verify against a later conforming implementation.
+* A signature made with a pqhybridsign Falcon-512 suite may fail to verify against a later conforming implementation.
 
 Signatures on a chain stay in its history after the libraries change. If you adopt Falcon, put a version tag in your signature format so verifiers can tell a Round 3 signature from an FN-DSA one, and plan the migration before you launch.
 
@@ -47,7 +47,7 @@ SHRINCS is the hash-based scheme in Quip signatures, and Quip uses it only insid
 
 ## Substrate chains
 
-A [July 2026 post on the Quip research forum](https://research.quip.network/t/post-quantum-signature-libraries-for-a-substrate-based-blockchain/14) compares liboqs, CIRCL, BoringSSL and other libraries for a Substrate-based chain. The author recommends liboqs as the backend, Dilithium for consensus, and SPHINCS+ or WOTS+ for transactions, and notes that no post-quantum stack has fully matured. Weigh the liboqs recommendation against the production warning from its maintainers.
+A [July 2026 post on the Quip research forum](https://research.quip.network/t/post-quantum-signature-libraries-for-a-substrate-based-blockchain/14) compares liboqs, CIRCL, BoringSSL and other libraries for a Substrate-based chain. The author recommends liboqs as the backend, Dilithium for consensus, and SPHINCS+ or WOTS+ for transactions. Weigh the liboqs recommendation against the production warning from its maintainers.
 
 ## Choosing a library
 
@@ -58,4 +58,4 @@ A [July 2026 post on the Quip research forum](https://research.quip.network/t/po
 
 ## Next step
 
-Compare key and signature sizes in [Post-quantum signature schemes for blockchains](post-quantum-signatures-for-blockchains.md), then install `@quip.network/hashsigs-wasm@rc` from the [Quip SDK](../getting-started/quip-sdk.md) page.
+Compare key and signature sizes in [Post-quantum signature schemes for blockchains](post-quantum-signatures-for-blockchains.md), then install `@quip.network/hashsigs-wasm` from the [Quip SDK](../getting-started/quip-sdk.md) page.

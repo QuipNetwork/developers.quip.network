@@ -6,16 +6,17 @@
   "private": true,
   "description": "Developer portal for Quip Network",
   "scripts": {
-    "predev": "npm run docs:sync",
+    "predev": "node scripts/ensure-xquad-moved.mjs && npm run docs:sync",
     "dev": "next dev",
     "docs:sync": "node scripts/sync-docs.mjs",
     "xquad:sync": "node scripts/sync-xquad.mjs",
     "prebuild": "node scripts/check-endpoints.mjs && npm run xquad:sync && node scripts/sync-reference.mjs && npm run docs:sync",
     "build": "next build",
     "start": "cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/ && node .next/standalone/server.js",
-    "check": "npm run docs:sync && next typegen && tsc --noEmit",
+    "check": "node scripts/ensure-xquad-moved.mjs && npm run docs:sync && next typegen && tsc --noEmit",
     "check:parity": "node scripts/check-parity.mjs",
     "check:links": "node scripts/check-links.mjs",
+    "check:contracts": "node scripts/check-contracts.mjs",
     "check:xquad-urls": "node scripts/check-xquad-urls.mjs",
     "check:diagrams": "node scripts/check-diagrams.mjs",
     "check:smoke": "node scripts/smoke.mjs",
@@ -32,7 +33,7 @@
     "katex": "0.16.47",
     "lucide-react": "^1.61.0",
     "mermaid": "^11.12.0",
-    "next": "16.4.2",
+    "next": "16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "rehype-katex": "7.0.1",
@@ -58,5 +59,8 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "overrides": {
+    "vite": "^7.3.8"
   }
 }

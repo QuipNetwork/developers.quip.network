@@ -1,5 +1,7 @@
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { CONTRACT_DATA } from "../src/data/contracts.mjs";
+import { expandTableMarkers } from "../src/lib/contracts.mjs";
 
 const projectRoot = path.resolve(import.meta.dirname, "..");
 const sourceRoot = path.join(projectRoot, "docs");
@@ -249,7 +251,11 @@ const rootPages = [];
 
 for (const page of pages) {
   const raw = await readFile(path.join(sourceRoot, page.sourcePath), "utf8");
-  const { frontmatter, body } = splitFrontmatter(raw);
+  const split = splitFrontmatter(raw);
+  const { frontmatter } = split;
+  // A "<!-- contracts-table: name -->" line becomes a table from src/data/contracts.mjs, in the
+  // page and its twin alike, so a docs/ page never types an address of its own.
+  const body = expandTableMarkers(split.body, CONTRACT_DATA, page.sourcePath);
   const normalized = `${normalizeBody(body, page.sourcePath).trim()}\n`;
   const description = descriptionOf(frontmatter);
   const metadata = [
