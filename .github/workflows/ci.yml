@@ -1,0 +1,232 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - staging
+  schedule:
+    - cron: "17 0 * * *"
+  workflow_dispatch:
+    inputs:
+      build_image:
+        description: Rebuild and promote the site image
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: developers-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  link-health:
+    name: link health
+    if: >-
+      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository) &&
+      github.event_name != 'push'
+    runs-on: [self-hosted, linux, amd64, docker]
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Check links
+        run: |
+          set -euo pipefail
+          node --version
+          node scripts/check-links.mjs
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: link-health
+          path: link-health.json
+          if-no-files-found: ignore
+          retention-days: 30
+
+  snapshot-drift:
+    name: snapshot drift
+    if: >-
+      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository) &&
+      github.event_name != 'push'
+    runs-on: [self-hosted, linux, amd64, docker]
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Check published figures
+        run: node scripts/recount-network.mjs --check
+
+  build-image:
+    name: build image
+    if: >-
+      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository) &&
+      (github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' && inputs.build_image))
+    runs-on: [self-hosted, linux, amd64, docker]
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      build_tag: ${{ steps.tag.outputs.build_tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build tag
+        id: tag
+        run: echo "build_tag=${GITHUB_SHA}-${GITHUB_RUN_ID}" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build and push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: true
+          provenance: false
+          sbom: false
+          build-args: |
+            GIT_COMMIT=${{ github.sha }}
+            BUILD_PIPELINE=${{ github.run_id }}
+            NEXT_PUBLIC_UMAMI_SRC=${{ vars.NEXT_PUBLIC_UMAMI_SRC != '' && vars.NEXT_PUBLIC_UMAMI_SRC || 'https://cloud.umami.is/script.js' }}
+            NEXT_PUBLIC_UMAMI_WEBSITE_ID=${{ vars.NEXT_PUBLIC_UMAMI_WEBSITE_ID }}
+          tags: ghcr.io/quipnetwork/developers.quip.network:${{ steps.tag.outputs.build_tag }}
+
+  smoke-image:
+    name: smoke image
+    needs: build-image
+    if: >-
+      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository) &&
+      needs.build-image.result == 'success'
+    runs-on: [self-hosted, linux, amd64, docker]
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Smoke
+        env:
+          BUILD_TAG: ${{ needs.build-image.outputs.build_tag }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/quipnetwork/developers.quip.network:${BUILD_TAG}"
+          docker rm -f developers-smoke >/dev/null 2>&1 || true
+          docker run --rm -d --name developers-smoke -p 3000:3000 "$image"
+          trap 'docker rm -f developers-smoke >/dev/null 2>&1 || true' EXIT
+          ok=0
+          for _attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+            if EXPECT_COMMIT="$GITHUB_SHA" node scripts/smoke.mjs http://127.0.0.1:3000; then
+              ok=1
+              break
+            fi
+            sleep 3
+          done
+          if [ "$ok" -ne 1 ]; then
+            docker logs developers-smoke || true
+            exit 1
+          fi
+
+  promote-image:
+    name: promote image
+    needs:
+      - build-image
+      - smoke-image
+    if: >-
+      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository) &&
+      needs.smoke-image.result == 'success'
+    runs-on: [self-hosted, linux, amd64, docker]
+    timeout-minutes: 15
+    concurrency:
+      group: developers-promote-${{ github.ref_name }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Move the branch tag
+        env:
+          BUILD_TAG: ${{ needs.build-image.outputs.build_tag }}
+        run: |
+          set -euo pipefail
+          image=ghcr.io/quipnetwork/developers.quip.network
+          ref="$GITHUB_REF_NAME"
+          live=0
+          if docker pull "${image}:${ref}"; then
+            label=$(docker inspect --format '{{ index .Config.Labels "build-pipeline" }}' "${image}:${ref}" || true)
+            case "$label" in
+              ""|*"<no value>"*) live=0 ;;
+              *) live=$label ;;
+            esac
+          fi
+          if [ "${live:-0}" -gt "$GITHUB_RUN_ID" ]; then
+            echo "${ref} is already on pipeline ${live}, newer than ${GITHUB_RUN_ID}; leaving it."
+            exit 0
+          fi
+          docker buildx imagetools create --tag "${image}:${ref}" "${image}:${BUILD_TAG}"
