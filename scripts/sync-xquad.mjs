@@ -15,7 +15,7 @@
  * complete and the build artifact is not needed. It would only add print.html, toc.html,
  * 404.html and redirect stubs, which src/proxy.ts answers instead.
  *
- * No token: xquad is a public project, so every endpoint used here is readable
+ * No token: xquad is a public repository, so the clone and the one API call here work
  * unauthenticated. Nothing secret belongs in this build.
  *
  * It also writes src/data/xquad-moved.generated.json, the table src/proxy.ts redirects moved
@@ -26,16 +26,18 @@
  * understand. A red build is better than a docs section that silently 404s, or one built
  * from a branch or a prerelease.
  */
+import { execFile } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 
-const PROJECT_ID = "80173065"; // gitlab.com/quip.network/xquad
-const API = `https://gitlab.com/api/v4/projects/${PROJECT_ID}`;
-const JOB = "docs:build";
+const REPO = "QuipNetwork/xquad";
+const CLONE_URL = `https://github.com/${REPO}.git`;
+const RELEASES_URL = `https://api.github.com/repos/${REPO}/releases?per_page=100`;
 /* `tag_pattern` from xquad's cliff.toml, which is also what decides which tags publish
  * docs there. Prereleases (v0.4.1-beta1, v0.4.0-rc2) do not match. */
 const RELEASE_TAG = /^v\d+\.\d+\.\d+$/;
@@ -65,8 +67,8 @@ const DESCRIPTION = "Problem formulation across quantum architectures";
  * without going red every time a page is added or removed. */
 const PAGE_FLOOR = 80;
 const ATTEMPTS = 3;
-const DOWNLOADS = 8;
 const TIMEOUT_MS = 60_000;
+const CLONE_TIMEOUT_MS = 300_000;
 
 const fail = (message) => {
   console.error(`sync-xquad: ${message}`);
@@ -101,11 +103,8 @@ async function withRetries(label, run) {
   fail(`could not ${label}: ${lastError?.message}`);
 }
 
-let requests = 0;
-
 async function get(url, read) {
   return withRetries(`read ${url}`, async () => {
-    requests += 1;
     const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (!response.ok) throw new HttpError(response.status, url);
     return read(response);
@@ -115,61 +114,53 @@ async function get(url, read) {
 const getJson = (url) => get(url, (response) => response.json());
 
 /*
- * xquad publishes docs from release tags only (QUI-1256): its `main` is a working branch,
- * and the portal must publish the book that shipped. A release build hook names its
- * pipeline in the POST body, which Netlify passed on as INCOMING_HOOK_BODY; that pipeline
- * must be a release tag's. With no body, take the newest release whose book built.
+ * xquad's history, cloned once into the staging folder. Everything below reads it from
+ * there: GitHub allows an unauthenticated caller 60 API requests an hour, shared by every
+ * job on the runner's address, and its compare endpoint stops at 300 files without failing.
  */
-async function resolveTag() {
-  const pipelineId = new URLSearchParams(process.env.INCOMING_HOOK_BODY ?? "").get("pipeline_id");
-  if (!pipelineId) return latestRelease();
-  if (!/^\d+$/.test(pipelineId)) fail(`the build hook sent pipeline_id="${pipelineId}", which is not a pipeline id.`);
-  const pipeline = await getJson(`${API}/pipelines/${pipelineId}`);
-  if (pipeline.tag !== true || !RELEASE_TAG.test(pipeline.ref)) {
-    fail(`pipeline ${pipelineId} is for "${pipeline.ref}", not a release tag. Refusing to publish it.`);
-  }
-  if (!(await hasBuiltBook(pipelineId))) fail(`pipeline ${pipelineId} has no successful "${JOB}" job.`);
-  return pipeline.ref;
+const run = promisify(execFile);
+let repo;
+
+async function git(...args) {
+  const { stdout } = await run("git", ["--git-dir", repo, ...args], { maxBuffer: 64 * 1024 * 1024 });
+  return stdout;
 }
 
-async function hasBuiltBook(pipelineId) {
-  const jobs = await getJson(`${API}/pipelines/${pipelineId}/jobs?scope[]=success&per_page=100`);
-  return jobs.some((job) => job.name === JOB);
+async function cloneXquad(staging) {
+  const target = path.join(staging, "xquad.git");
+  await withRetries(`clone ${CLONE_URL}`, async () => {
+    await rm(target, { recursive: true, force: true });
+    await run("git", ["clone", "--quiet", "--bare", CLONE_URL, target], {
+      timeout: CLONE_TIMEOUT_MS,
+      env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
+    });
+  });
+  repo = target;
 }
 
 /*
- * A tag is listable the moment it is pushed, but its docs:build lands minutes later, and a
- * tag whose pipeline fails never gets one. Stepping back to the previous release publishes
- * what is already live instead of turning that into a red build here. GitLab's version
- * sort puts v0.4.1-beta1 ahead of v0.4.1, so filter rather than trust the first tag.
+ * xquad publishes docs from release tags only (QUI-1256): its `main` is a working branch,
+ * and the portal must publish the book that shipped. A tag is visible the moment it is
+ * pushed, before its checks have run, so take the newest tag that has a published GitHub
+ * release. Until then the previous release stays live.
  */
 async function latestRelease() {
+  const releases = await getJson(RELEASES_URL);
+  const published = new Set(releases.filter((release) => !release.draft && !release.prerelease).map((release) => release.tag_name));
   for (const tag of await releaseTags()) {
-    const pipelines = await getJson(`${API}/pipelines?ref=${encodeURIComponent(tag)}&scope=tags&per_page=100`);
-    for (const pipeline of pipelines) {
-      if (await hasBuiltBook(pipeline.id)) return tag;
-    }
-    console.warn(`sync-xquad: release tag ${tag} has no successful "${JOB}" yet; trying the previous release.`);
+    if (published.has(tag)) return tag;
+    console.warn(`sync-xquad: tag ${tag} has no published release yet; trying the previous one.`);
   }
-  fail(`no xquad release tag has a successful "${JOB}", so there is no shipped book to publish.`);
+  fail("no xquad release tag has a published GitHub release, so there is no shipped book to publish.");
 }
 
-/* Release tag names, newest first. Fetched once: the moved-page history needs them too. */
+/* Release tag names, newest first. */
 let tagList;
 async function releaseTags() {
-  if (!tagList) {
-    const names = [];
-    for (let page = "1"; page; ) {
-      const url = `${API}/repository/tags?order_by=version&per_page=100&page=${page}`;
-      const { entries, next } = await get(url, async (response) => ({
-        entries: await response.json(),
-        next: response.headers.get("x-next-page"),
-      }));
-      names.push(...entries.map((tag) => tag.name));
-      page = next;
-    }
-    tagList = names.filter((name) => RELEASE_TAG.test(name)).sort((a, b) => compareVersions(b, a));
-  }
+  tagList ??= (await git("tag", "--list"))
+    .split("\n")
+    .filter((name) => RELEASE_TAG.test(name))
+    .sort((a, b) => compareVersions(b, a));
   return tagList;
 }
 
@@ -178,36 +169,11 @@ function compareVersions(a, b) {
   return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
 }
 
-/*
- * File by file, not a tarball: GitLab answers 406 on both of its archive URLs for minutes at
- * a time, with no rate-limit headers, while these endpoints keep working. A hundred small
- * requests stay well inside the 500 a minute it allows an unauthenticated caller.
- */
-async function downloadBook(tag, staging) {
-  const ref = encodeURIComponent(tag);
-  const files = [];
-  for (let page = "1"; page; ) {
-    const url = `${API}/repository/tree?path=${BOOK_PATH}&ref=${ref}&recursive=true&per_page=100&page=${page}`;
-    const { entries, next } = await get(url, async (response) => ({
-      entries: await response.json(),
-      next: response.headers.get("x-next-page"),
-    }));
-    files.push(...entries.filter((entry) => entry.type === "blob").map((entry) => entry.path));
-    page = next;
-  }
-  const wanted = files.filter((file) => file.endsWith(".md") || file.endsWith(".toml") || file.endsWith("/head.hbs") || file === MOVED_EXCEPTIONS);
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: DOWNLOADS }, async () => {
-      while (next < wanted.length) {
-        const file = wanted[next++];
-        const url = `${API}/repository/files/${encodeURIComponent(file)}/raw?ref=${ref}`;
-        const text = await get(url, (response) => response.text());
-        await mkdir(path.dirname(path.join(staging, file)), { recursive: true });
-        await writeFile(path.join(staging, file), text);
-      }
-    }),
-  );
+/* The book's folder as it is at the tag. */
+async function extractBook(tag, staging) {
+  const archive = path.join(staging, "book.tar");
+  await git("archive", "--format=tar", `--output=${archive}`, `refs/tags/${tag}`, BOOK_PATH);
+  await run("tar", ["-xf", archive, "-C", staging]);
   const book = path.join(staging, BOOK_PATH);
   if (!existsSync(path.join(book, "src/SUMMARY.md"))) {
     fail(`${tag} has no ${BOOK_PATH}/src/SUMMARY.md. Has the xquad layout changed?`);
@@ -592,9 +558,10 @@ export function buildMetas(roots) {
 async function main() {
   const staging = await mkdtemp(path.join(os.tmpdir(), "quip-xquad-source-"));
   try {
-    const tag = await resolveTag();
+    await cloneXquad(staging);
+    const tag = await latestRelease();
     console.log(`sync-xquad: taking the book from release tag ${tag}.`);
-    const book = await downloadBook(tag, staging);
+    const book = await extractBook(tag, staging);
     const srcRoot = path.join(book, "src");
 
     /* The QUI-988 pre-launch gate lives in the book's own theme. Assert it survived, and
@@ -687,7 +654,7 @@ async function main() {
     await cp(publicOut, PUBLIC, { recursive: true });
     await writeFile(ROOT_TWIN, rootTwin);
     await writeFile(MOVED, `${JSON.stringify(moved, null, 2)}\n`);
-    console.log(`sync-xquad: wrote ${chapters.length} pages and ${Object.keys(moved).length} moved URLs from ${tag}, in ${requests} GitLab requests.`);
+    console.log(`sync-xquad: wrote ${chapters.length} pages and ${Object.keys(moved).length} moved URLs from ${tag}.`);
   } catch (error) {
     fail(error.message);
   } finally {
@@ -705,7 +672,7 @@ async function main() {
  * 1. Published: every route in SUMMARY.md at every release from PUBLISHED_FLOOR to this
  *    tag, plus every URL the mdBook site served (scripts/xquad-urls.txt).
  * 2. Gone: the published routes this tag no longer has.
- * 3. Derived: where a route vanished between two releases, GitLab's compare of those two
+ * 3. Derived: where a route vanished between two releases, git's diff of those two
  *    tags says which file it was renamed to. A rename is followed through later releases
  *    until it reaches a page of this tag. Only pairs a gone route vanished in are compared.
  * 4. Exceptions: a move that is not a rename (a page merged away, or rewritten past rename
@@ -810,8 +777,7 @@ async function publishedReleases(tag, summary) {
   if (tags.at(-1) !== tag) fail(`${tag} is not among xquad's release tags, so its history is unknown.`);
   return Promise.all(
     tags.map(async (name) => {
-      const file = encodeURIComponent(`${BOOK_PATH}/src/SUMMARY.md`);
-      const text = name === tag ? summary : await get(`${API}/repository/files/${file}/raw?ref=${encodeURIComponent(name)}`, (response) => response.text());
+      const text = name === tag ? summary : await git("show", `refs/tags/${name}:${BOOK_PATH}/src/SUMMARY.md`);
       const { roots, unknown } = parseSummary(text);
       if (unknown.length) fail(`${name}'s SUMMARY.md has lines this script cannot read:\n${unknown.join("\n")}`);
       return { tag: name, routes: new Set(flatten(roots).map((chapter) => routeOf(chapter.source))) };
@@ -819,19 +785,18 @@ async function publishedReleases(tag, summary) {
   );
 }
 
-/* The book's pages GitLab reports as renamed between two tags, route to route. GitLab's
- * rename detection is looser than `git diff -M`'s default: it found xqvm/verifier.md ->
- * xqvm/checker.md (v0.6.0) at 46% similar. A collapsed or too-large diff keeps its paths. */
+/* The book's pages renamed between two tags, route to route. 30% similar, not git's default
+ * of 50%: xqvm/verifier.md -> xqvm/checker.md (v0.6.0) is a 46% match. The diff covers the
+ * whole repository, as a page can only pair with a file the diff can see. */
 async function renamesBetween(from, to) {
-  const url = `${API}/repository/compare?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&straight=true`;
-  const compare = await getJson(url);
-  if (compare.compare_timeout) fail(`GitLab timed out comparing ${from} with ${to}, so the pages moved between them are unknown.`);
   const src = `${BOOK_PATH}/src/`;
   const renames = new Map();
-  for (const diff of compare.diffs ?? []) {
-    if (!diff.renamed_file) continue;
-    if (![diff.old_path, diff.new_path].every((file) => file.startsWith(src) && file.endsWith(".md"))) continue;
-    renames.set(routeOf(diff.old_path.slice(src.length)), routeOf(diff.new_path.slice(src.length)));
+  const out = await git("diff", "--find-renames=30%", "-l0", "--diff-filter=R", "--name-status", "-z", `refs/tags/${from}`, `refs/tags/${to}`);
+  const fields = out.split("\0");
+  for (let i = 0; i + 2 < fields.length; i += 3) {
+    const [oldPath, newPath] = [fields[i + 1], fields[i + 2]];
+    if (![oldPath, newPath].every((file) => file.startsWith(src) && file.endsWith(".md"))) continue;
+    renames.set(routeOf(oldPath.slice(src.length)), routeOf(newPath.slice(src.length)));
   }
   return renames;
 }
