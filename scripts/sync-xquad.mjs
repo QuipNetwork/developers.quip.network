@@ -29,7 +29,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
-const PROJECT_ID = "80173065"; // gitlab.com/quip.network/xquad
+const PROJECT_ID = "80173065"; // github.com/QuipNetwork/xquad
 const API = `https://gitlab.com/api/v4/projects/${PROJECT_ID}`;
 const JOB = "docs:build";
 /* `tag_pattern` from xquad's cliff.toml, which is also what decides which tags publish
