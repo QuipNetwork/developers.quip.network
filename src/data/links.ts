@@ -73,7 +73,7 @@ export const CODE = {
   validator: "https://github.com/QuipNetwork/quip-validator",
   protocol: "https://github.com/QuipNetwork/quip-protocol/",
   xquad: "https://github.com/QuipNetwork/xquad",
-  nodeManager: "https://github.com/QuipNetwork/quip-node-manager/-/releases",
+  nodeManager: "https://github.com/QuipNetwork/quip-node-manager/releases",
   nodeServer: "https://github.com/QuipNetwork/nodes.quip.network",
   ethereumSdk: "https://github.com/QuipNetwork/ethereum-sdk",
   hashsigs: "https://github.com/QuipNetwork/hashsigs-rs",
