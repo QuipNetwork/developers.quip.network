@@ -66,6 +66,12 @@ const checks = {
     must(file.status === 200, `${asset} answered ${file.status}`);
     must(file.headers.get("cache-control")?.includes("immutable"), `${asset} is not immutable`);
   },
+  async "search on the home page"() {
+    const html = await (await at("/")).text();
+    const header = html.match(/<header[\s\S]*?<\/header>/)?.[0] ?? "";
+    must(/<button[^>]*data-search-full/.test(header), "the home header has no search field");
+    must(/<button[^>]*data-search=""[^>]*aria-label="[^"]+"|<button[^>]*aria-label="[^"]+"[^>]*data-search=""/.test(header), "the home header has no named search button");
+  },
   async "docs page"() {
     const response = await at("/docs/getting-started/quickstart");
     must(response.status === 200, `answered ${response.status}`);

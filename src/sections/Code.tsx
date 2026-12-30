@@ -2,7 +2,7 @@ import { Panel } from "../components/Panel";
 import { LinkRow } from "../components/LinkRow";
 import { MonoLabel } from "@design/components/Headings";
 import { TextLink } from "@design/components/Buttons";
-import { CODE, REGISTRIES } from "../data/links";
+import { CODE, DOCS_HREF, REGISTRIES } from "../data/links";
 
 const REPOS = [
   {
@@ -41,17 +41,17 @@ const REPOS = [
 const PACKAGES = [
   {
     registry: "npm",
-    install: "npm i @quip.network/ethereum-sdk@beta",
+    install: "npm i @quip.network/ethereum-sdk",
     href: REGISTRIES.ethereumSdk,
   },
   {
     registry: "npm",
-    install: "npm i @quip.network/quip-swap-sdk@beta",
+    install: "npm i @quip.network/quip-swap-sdk",
     href: REGISTRIES.quipSwapSdk,
   },
   {
     registry: "npm",
-    install: "npm i @quip.network/hashsigs-wasm@rc",
+    install: "npm i @quip.network/hashsigs-wasm",
     href: REGISTRIES.hashsigsWasm,
   },
   {
@@ -126,6 +126,19 @@ export function Code() {
                 <MonoLabel size="xs">{pkg.registry}</MonoLabel>
               </li>
             ))}
+          </ul>
+          <div className="mt-3 flex items-baseline justify-between gap-3">
+            <MonoLabel size="xs">Contracts</MonoLabel>
+            <span className="text-[12px] text-(--color-muted)">
+              QuipSwap and Quip Accounts
+            </span>
+          </div>
+          <ul className="m-0 flex list-none flex-col p-0">
+            <LinkRow
+              label="Smart contract addresses"
+              description="Every deployment, by chain"
+              href={DOCS_HREF.contracts}
+            />
           </ul>
         </div>
       </div>

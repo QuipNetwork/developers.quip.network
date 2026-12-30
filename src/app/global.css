@@ -483,6 +483,19 @@ body {
   }
 }
 
+/* The next heading's own rule closes a list of contract records; a second rule would double it. */
+.prose table[data-contracts] tbody tr:last-child {
+  border-bottom: 0;
+}
+
+/* A contract record's address and its Copy need the full width: label above value below 1024 px. */
+@media (max-width: 1023px) {
+  .prose table[data-contracts] td,
+  .prose table[data-contracts] td::before {
+    display: block;
+  }
+}
+
 /* ==========================================================================
    Code blocks. The home page's command box: the page's own ground, a hairline,
    and a mono Copy cell. Dark in dark, light in light.
@@ -662,9 +675,23 @@ body {
   grid-column: 1 / -1;
   /* Spanning every column, it must not lend its width to the reading column. */
   contain: inline-size;
+  /* Above the sidebar (z-20), so nothing in it can ever paint over the bar. Below the mobile
+     drawer (z-40). */
+  z-index: 30;
   background: var(--color-fd-background);
   backdrop-filter: none;
   border-color: var(--color-fd-border);
+}
+
+/* The sidebar and the "On this page" rail are sticky and a viewport tall. When the footer is in
+   view they get shorter by the part it covers (FooterInset sets --quip-footer-inset), so their tops
+   stay at the bar's bottom edge instead of being pushed up under it. Both are hidden on phones. */
+#nd-notebook-layout > [data-sidebar-placeholder] {
+  height: calc(var(--fd-docs-height) - var(--fd-docs-row-2) - var(--quip-footer-inset, 0px));
+}
+
+#nd-toc {
+  height: calc(var(--fd-docs-height) - var(--fd-docs-row-3) - var(--quip-footer-inset, 0px));
 }
 
 #nd-subnav a,
@@ -792,8 +819,11 @@ kbd {
   font-size: 13px;
 }
 
+/* The rail's button rules are for section names. The theme switch in the rail's footer is
+   also a pair of buttons, and these ID-weighted rules would outrank its own colours (QUI-2639),
+   so it is left out. :where() keeps the specificity the rules had. */
 :is(#nd-sidebar, #nd-sidebar-mobile) a,
-:is(#nd-sidebar, #nd-sidebar-mobile) button {
+:is(#nd-sidebar, #nd-sidebar-mobile) button:where(:not([data-theme-option])) {
   font-size: 13px;
   line-height: 1.35;
   padding-block: 6px;
@@ -803,13 +833,13 @@ kbd {
 }
 
 :is(#nd-sidebar, #nd-sidebar-mobile) a:hover,
-:is(#nd-sidebar, #nd-sidebar-mobile) button:hover {
+:is(#nd-sidebar, #nd-sidebar-mobile) button:where(:not([data-theme-option])):hover {
   color: var(--color-fd-foreground);
   background: transparent;
 }
 
 /* Section names, and any link that opens a section. */
-:is(#nd-sidebar, #nd-sidebar-mobile) button,
+:is(#nd-sidebar, #nd-sidebar-mobile) button:where(:not([data-theme-option])),
 :is(#nd-sidebar, #nd-sidebar-mobile) a:has(> svg[data-icon]) {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -932,7 +962,7 @@ kbd {
    ========================================================================== */
 
 #nd-page {
-  padding: 16px 0 40px 24px;
+  padding: 16px 0 96px 24px;
   gap: 12px;
 }
 
@@ -1121,7 +1151,7 @@ kbd {
   }
 
   #nd-page {
-    padding: 8px 8px 32px;
+    padding: 8px 8px 64px;
   }
 
   .quip-doc-head {

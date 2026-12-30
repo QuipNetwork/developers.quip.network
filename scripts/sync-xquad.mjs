@@ -15,34 +15,49 @@
  * complete and the build artifact is not needed. It would only add print.html, toc.html,
  * 404.html and redirect stubs, which src/proxy.ts answers instead.
  *
- * No token: xquad is a public project, so every endpoint used here is readable
+ * No token: xquad is a public repository, so the clone and the one API call here work
  * unauthenticated. Nothing secret belongs in this build.
  *
+ * It also writes src/data/xquad-moved.generated.json, the table src/proxy.ts redirects moved
+ * pages with. That table is worked out from xquad's release history: see "moved pages" below.
+ *
  * Fails closed on a missing or truncated book, a tag that is not a release, a link that
- * resolves to nothing, or markup it does not understand. A red build is better than a
- * docs section that silently 404s, or one built from a branch or a prerelease.
+ * resolves to nothing, a published page with nowhere to go, or markup it does not
+ * understand. A red build is better than a docs section that silently 404s, or one built
+ * from a branch or a prerelease.
  */
+import { execFile } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 
-const PROJECT_ID = "80173065"; // github.com/QuipNetwork/xquad
-const API = `https://gitlab.com/api/v4/projects/${PROJECT_ID}`;
-const JOB = "docs:build";
+const REPO = "QuipNetwork/xquad";
+const CLONE_URL = `https://github.com/${REPO}.git`;
+const RELEASES_URL = `https://api.github.com/repos/${REPO}/releases?per_page=100`;
 /* `tag_pattern` from xquad's cliff.toml, which is also what decides which tags publish
  * docs there. Prereleases (v0.4.1-beta1, v0.4.0-rc2) do not match. */
 const RELEASE_TAG = /^v\d+\.\d+\.\d+$/;
 const BOOK_PATH = "docs/book";
+/* xquad's own list of moves the history cannot show, as route to route. */
+const MOVED_EXCEPTIONS = `${BOOK_PATH}/moved.json`;
 
 const projectRoot = path.resolve(import.meta.dirname, "..");
 const CONTENT = path.join(projectRoot, "content/docs/xquad");
 const PUBLIC = path.join(projectRoot, "public/docs/xquad");
 const ROOT_TWIN = path.join(projectRoot, "public/docs/xquad.md");
-/* URLs the book has moved away from. Shared with src/proxy.ts, which answers them. */
-const MOVED = path.join(projectRoot, "src/data/xquad-moved.json");
+/* The portal's own moved URLs, and the full table this script writes for src/proxy.ts. */
+const PORTAL_MOVED = path.join(projectRoot, "src/data/xquad-moved.json");
+const MOVED = path.join(projectRoot, "src/data/xquad-moved.generated.json");
+/* Every URL the mdBook site published: the v0.5.0 artifact, plus two v0.4.4 pages. */
+const PUBLISHED_URLS = path.join(projectRoot, "scripts/xquad-urls.txt");
+/* The first release whose book was published: xquad's Pages job (.gitlab/ci/docs.yml) starts
+ * at v0.3.2. Earlier tags were never online, so their pages need no redirect, and counting
+ * them would demand targets for an old layout nobody could have linked to. */
+const PUBLISHED_FLOOR = "v0.3.2";
 
 const SITE_URL = "https://developers.quip.network";
 const ROUTE = "/docs/xquad";
@@ -52,8 +67,8 @@ const DESCRIPTION = "Problem formulation across quantum architectures";
  * without going red every time a page is added or removed. */
 const PAGE_FLOOR = 80;
 const ATTEMPTS = 3;
-const DOWNLOADS = 8;
 const TIMEOUT_MS = 60_000;
+const CLONE_TIMEOUT_MS = 300_000;
 
 const fail = (message) => {
   console.error(`sync-xquad: ${message}`);
@@ -99,76 +114,66 @@ async function get(url, read) {
 const getJson = (url) => get(url, (response) => response.json());
 
 /*
- * xquad publishes docs from release tags only (QUI-1256): its `main` is a working branch,
- * and the portal must publish the book that shipped. A release build hook names its
- * pipeline in the POST body, which Netlify passed on as INCOMING_HOOK_BODY; that pipeline
- * must be a release tag's. With no body, take the newest release whose book built.
+ * xquad's history, cloned once into the staging folder. Everything below reads it from
+ * there: GitHub allows an unauthenticated caller 60 API requests an hour, shared by every
+ * job on the runner's address, and its compare endpoint stops at 300 files without failing.
  */
-async function resolveTag() {
-  const pipelineId = new URLSearchParams(process.env.INCOMING_HOOK_BODY ?? "").get("pipeline_id");
-  if (!pipelineId) return latestRelease();
-  if (!/^\d+$/.test(pipelineId)) fail(`the build hook sent pipeline_id="${pipelineId}", which is not a pipeline id.`);
-  const pipeline = await getJson(`${API}/pipelines/${pipelineId}`);
-  if (pipeline.tag !== true || !RELEASE_TAG.test(pipeline.ref)) {
-    fail(`pipeline ${pipelineId} is for "${pipeline.ref}", not a release tag. Refusing to publish it.`);
-  }
-  if (!(await hasBuiltBook(pipelineId))) fail(`pipeline ${pipelineId} has no successful "${JOB}" job.`);
-  return pipeline.ref;
+const run = promisify(execFile);
+let repo;
+
+async function git(...args) {
+  const { stdout } = await run("git", ["--git-dir", repo, ...args], { maxBuffer: 64 * 1024 * 1024 });
+  return stdout;
 }
 
-async function hasBuiltBook(pipelineId) {
-  const jobs = await getJson(`${API}/pipelines/${pipelineId}/jobs?scope[]=success&per_page=100`);
-  return jobs.some((job) => job.name === JOB);
+async function cloneXquad(staging) {
+  const target = path.join(staging, "xquad.git");
+  await withRetries(`clone ${CLONE_URL}`, async () => {
+    await rm(target, { recursive: true, force: true });
+    await run("git", ["clone", "--quiet", "--bare", CLONE_URL, target], {
+      timeout: CLONE_TIMEOUT_MS,
+      env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
+    });
+  });
+  repo = target;
 }
 
 /*
- * A tag is listable the moment it is pushed, but its docs:build lands minutes later, and a
- * tag whose pipeline fails never gets one. Stepping back to the previous release publishes
- * what is already live instead of turning that into a red build here. GitLab's version
- * sort puts v0.4.1-beta1 ahead of v0.4.1, so filter rather than trust the first tag.
+ * xquad publishes docs from release tags only (QUI-1256): its `main` is a working branch,
+ * and the portal must publish the book that shipped. A tag is visible the moment it is
+ * pushed, before its checks have run, so take the newest tag that has a published GitHub
+ * release. Until then the previous release stays live.
  */
 async function latestRelease() {
-  const tags = await getJson(`${API}/repository/tags?order_by=version&per_page=100`);
-  for (const tag of tags.filter((candidate) => RELEASE_TAG.test(candidate.name))) {
-    const pipelines = await getJson(`${API}/pipelines?ref=${encodeURIComponent(tag.name)}&scope=tags&per_page=100`);
-    for (const pipeline of pipelines) {
-      if (await hasBuiltBook(pipeline.id)) return tag.name;
-    }
-    console.warn(`sync-xquad: release tag ${tag.name} has no successful "${JOB}" yet; trying the previous release.`);
+  const releases = await getJson(RELEASES_URL);
+  const published = new Set(releases.filter((release) => !release.draft && !release.prerelease).map((release) => release.tag_name));
+  for (const tag of await releaseTags()) {
+    if (published.has(tag)) return tag;
+    console.warn(`sync-xquad: tag ${tag} has no published release yet; trying the previous one.`);
   }
-  fail(`no xquad release tag has a successful "${JOB}", so there is no shipped book to publish.`);
+  fail("no xquad release tag has a published GitHub release, so there is no shipped book to publish.");
 }
 
-/*
- * File by file, not a tarball: GitLab answers 406 on both of its archive URLs for minutes at
- * a time, with no rate-limit headers, while these endpoints keep working. A hundred small
- * requests stay well inside the 500 a minute it allows an unauthenticated caller.
- */
-async function downloadBook(tag, staging) {
-  const ref = encodeURIComponent(tag);
-  const files = [];
-  for (let page = "1"; page; ) {
-    const url = `${API}/repository/tree?path=${BOOK_PATH}&ref=${ref}&recursive=true&per_page=100&page=${page}`;
-    const { entries, next } = await get(url, async (response) => ({
-      entries: await response.json(),
-      next: response.headers.get("x-next-page"),
-    }));
-    files.push(...entries.filter((entry) => entry.type === "blob").map((entry) => entry.path));
-    page = next;
-  }
-  const wanted = files.filter((file) => file.endsWith(".md") || file.endsWith(".toml") || file.endsWith("/head.hbs"));
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: DOWNLOADS }, async () => {
-      while (next < wanted.length) {
-        const file = wanted[next++];
-        const url = `${API}/repository/files/${encodeURIComponent(file)}/raw?ref=${ref}`;
-        const text = await get(url, (response) => response.text());
-        await mkdir(path.dirname(path.join(staging, file)), { recursive: true });
-        await writeFile(path.join(staging, file), text);
-      }
-    }),
-  );
+/* Release tag names, newest first. */
+let tagList;
+async function releaseTags() {
+  tagList ??= (await git("tag", "--list"))
+    .split("\n")
+    .filter((name) => RELEASE_TAG.test(name))
+    .sort((a, b) => compareVersions(b, a));
+  return tagList;
+}
+
+function compareVersions(a, b) {
+  const [x, y] = [a, b].map((tag) => tag.slice(1).split(".").map(Number));
+  return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+}
+
+/* The book's folder as it is at the tag. */
+async function extractBook(tag, staging) {
+  const archive = path.join(staging, "book.tar");
+  await git("archive", "--format=tar", `--output=${archive}`, `refs/tags/${tag}`, BOOK_PATH);
+  await run("tar", ["-xf", archive, "-C", staging]);
   const book = path.join(staging, BOOK_PATH);
   if (!existsSync(path.join(book, "src/SUMMARY.md"))) {
     fail(`${tag} has no ${BOOK_PATH}/src/SUMMARY.md. Has the xquad layout changed?`);
@@ -553,9 +558,10 @@ export function buildMetas(roots) {
 async function main() {
   const staging = await mkdtemp(path.join(os.tmpdir(), "quip-xquad-source-"));
   try {
-    const tag = await resolveTag();
+    await cloneXquad(staging);
+    const tag = await latestRelease();
     console.log(`sync-xquad: taking the book from release tag ${tag}.`);
-    const book = await downloadBook(tag, staging);
+    const book = await extractBook(tag, staging);
     const srcRoot = path.join(book, "src");
 
     /* The QUI-988 pre-launch gate lives in the book's own theme. Assert it survived, and
@@ -578,7 +584,7 @@ async function main() {
     if (repeated) fail(`SUMMARY.md lists ${repeated} twice.`);
 
     const routes = new Map(chapters.map((chapter) => [chapter.source, routeOf(chapter.source)]));
-    await checkMoved(book, new Set(routes.values()));
+    const moved = await movedPages(tag, book, summary, new Set(routes.values()));
 
     const errors = [];
     const resolveLink = linkResolver(routes, errors);
@@ -647,7 +653,8 @@ async function main() {
     await cp(contentOut, CONTENT, { recursive: true });
     await cp(publicOut, PUBLIC, { recursive: true });
     await writeFile(ROOT_TWIN, rootTwin);
-    console.log(`sync-xquad: wrote ${chapters.length} pages from ${tag}.`);
+    await writeFile(MOVED, `${JSON.stringify(moved, null, 2)}\n`);
+    console.log(`sync-xquad: wrote ${chapters.length} pages and ${Object.keys(moved).length} moved URLs from ${tag}.`);
   } catch (error) {
     fail(error.message);
   } finally {
@@ -655,24 +662,196 @@ async function main() {
   }
 }
 
-const htmlToRoute = (file) => file.replace(/^\//, "").replace(/\.html$/, "").replace(/(^|\/)index$/, "");
+// ---------- moved pages ----------
 
-/* Every mdBook redirect has to be answered by src/proxy.ts, or a published URL dies when
- * xquad moves a page. And every redirect target has to still exist. */
-async function checkMoved(book, routes) {
-  const moved = JSON.parse(await readFile(MOVED, "utf8"));
-  const toml = await readFile(path.join(book, "book.toml"), "utf8");
-  const section = toml.split("[output.html.redirect]")[1]?.split(/^\[/m)[0] ?? "";
-  for (const [, from, to] of section.matchAll(/^"([^"]+)"\s*=\s*"([^"]+)"/gm)) {
-    const key = htmlToRoute(from);
-    const target = htmlToRoute(path.posix.join(path.posix.dirname(from), to));
-    if (moved[key] !== target) {
-      fail(`book.toml redirects ${from} to ${to}, but src/data/xquad-moved.json sends "${key}" to "${moved[key]}". Add it there.`);
+/*
+ * A URL the book published has to keep answering when xquad moves the page: src/proxy.ts
+ * redirects it, from the table written here. Nobody lists an ordinary move: it is read
+ * from xquad's release history.
+ *
+ * 1. Published: every route in SUMMARY.md at every release from PUBLISHED_FLOOR to this
+ *    tag, plus every URL the mdBook site served (scripts/xquad-urls.txt).
+ * 2. Gone: the published routes this tag no longer has.
+ * 3. Derived: where a route vanished between two releases, git's diff of those two
+ *    tags says which file it was renamed to. A rename is followed through later releases
+ *    until it reaches a page of this tag. Only pairs a gone route vanished in are compared.
+ * 4. Exceptions: a move that is not a rename (a page merged away, or rewritten past rename
+ *    detection) is listed by xquad, in docs/book/moved.json at the tag, route to route. Tags
+ *    before that file keep their moves as mdBook redirects in book.toml. An exception
+ *    replaces what the history derived for the same route.
+ * 5. The portal's own entries, src/data/xquad-moved.json: mdBook's print, toc and 404 pages,
+ *    and mdBook redirect stubs no SUMMARY.md ever listed. A route xquad also maps must map
+ *    to the same page there, or the sync stops: two owners disagreeing is a mistake.
+ *
+ * A target in 4 or 5 can move too. It is then followed to where the page is now.
+ *
+ * A gone route with no target fails the sync, naming the route and the last release that
+ * had it. So does a target that is not a page of this tag.
+ */
+async function movedPages(tag, book, summary, current) {
+  const portal = JSON.parse(await readFile(PORTAL_MOVED, "utf8"));
+  const releases = await publishedReleases(tag, summary);
+
+  const published = new Map(); // route -> the last place it was published
+  for (const release of releases) for (const route of release.routes) published.set(route, release.tag);
+  const frozen = (await readFile(PUBLISHED_URLS, "utf8")).split("\n").filter((line) => line && !line.startsWith("#"));
+  for (const url of frozen) {
+    const route = urlToRoute(url);
+    // src/proxy.ts sends the old sitemap to the portal's own.
+    if (route !== "sitemap.xml" && !published.has(route)) published.set(route, "the mdBook site (scripts/xquad-urls.txt)");
+  }
+  const gone = [...published.keys()].filter((route) => !current.has(route)).sort();
+
+  const compared = [];
+  const renames = new Map(); // index of the later release in a pair -> its renames
+  const renamesInto = (index) => {
+    if (!renames.has(index)) {
+      compared.push(`${releases[index - 1].tag}..${releases[index].tag}`);
+      renames.set(index, renamesBetween(releases[index - 1].tag, releases[index].tag));
+    }
+    return renames.get(index);
+  };
+  const derived = {};
+  for (const route of gone) {
+    const target = await followRenames(route, releases, current, renamesInto);
+    if (target !== undefined) derived[route] = target;
+  }
+
+  const exceptions = await movedExceptions(tag, book);
+  const listed = { ...derived, ...exceptions.table };
+  // A listed target that has itself moved is a gone route, so its new home is listed too.
+  const settle = (targets) =>
+    Object.fromEntries(
+      Object.entries(targets).map(([from, to]) => {
+        const seen = new Set();
+        while (!current.has(to) && Object.hasOwn(listed, to) && !seen.has(to)) {
+          seen.add(to);
+          to = listed[to];
+        }
+        return [from, to];
+      }),
+    );
+  const own = settle(portal);
+  const xquad = settle(listed);
+  const sourceOf = (route) => {
+    if (Object.hasOwn(exceptions.table, route)) return `${tag}'s ${exceptions.source}`;
+    return Object.hasOwn(derived, route) ? "xquad's release history" : "src/data/xquad-moved.json";
+  };
+  for (const [from, to] of Object.entries(xquad)) {
+    if (Object.hasOwn(own, from) && own[from] !== to) {
+      fail(`${sourceOf(from)} sends "${from}" to "${to}", but src/data/xquad-moved.json sends it to "${own[from]}". Remove one.`);
     }
   }
-  for (const [from, to] of Object.entries(moved)) {
-    if (!routes.has(to)) fail(`src/data/xquad-moved.json sends "${from}" to "${to}", which is no longer a page.`);
+  const table = Object.fromEntries(Object.entries({ ...own, ...xquad }).sort(([a], [b]) => a.localeCompare(b)));
+
+  const unresolved = gone.filter((route) => !Object.hasOwn(table, route));
+  if (unresolved.length) {
+    const lines = unresolved.map((route) => `  ${route || "(the book root)"}, last published in ${published.get(route)}`);
+    fail(
+      `${tag} no longer has these published pages, and nothing says where they went:\n${lines.join("\n")}\n` +
+        `If xquad moved one without a rename git can see, it lists it in ${MOVED_EXCEPTIONS} there.`,
+    );
   }
+  for (const [from, to] of Object.entries(table)) {
+    if (current.has(from)) fail(`${sourceOf(from)} sends "${from}" to "${to}", but "${from}" is still a page at ${tag}.`);
+    if (!current.has(to)) fail(`${sourceOf(from)} sends "${from}" to "${to}", which is not a page at ${tag}.`);
+  }
+
+  console.log(
+    `sync-xquad: ${Object.keys(table).length} moved URLs: ${Object.keys(derived).length} derived from renames (compared ${compared.join(", ") || "nothing"}), ` +
+      `${Object.keys(exceptions.table).length} from ${exceptions.source ?? "no exception list"}, ${Object.keys(portal).length} the portal's own.`,
+  );
+  return table;
+}
+
+/* A URL under /docs/xquad to its route, as src/proxy.ts reads one. The old site was static
+ * mdBook output, so a page was <path>.html and a folder <dir>/ or <dir>/index.html. */
+const urlToRoute = (url) =>
+  url.replace(/^\/docs\/xquad(\/|$)/, "").replace(/\/+$/, "").replace(/\.html$/, "").replace(/(^|\/)index$/, "");
+
+/* The releases whose book was published, oldest first, each with its SUMMARY.md routes. */
+async function publishedReleases(tag, summary) {
+  const tags = (await releaseTags())
+    .filter((name) => compareVersions(name, PUBLISHED_FLOOR) >= 0 && compareVersions(name, tag) <= 0)
+    .reverse();
+  if (tags.at(-1) !== tag) fail(`${tag} is not among xquad's release tags, so its history is unknown.`);
+  return Promise.all(
+    tags.map(async (name) => {
+      const text = name === tag ? summary : await git("show", `refs/tags/${name}:${BOOK_PATH}/src/SUMMARY.md`);
+      const { roots, unknown } = parseSummary(text);
+      if (unknown.length) fail(`${name}'s SUMMARY.md has lines this script cannot read:\n${unknown.join("\n")}`);
+      return { tag: name, routes: new Set(flatten(roots).map((chapter) => routeOf(chapter.source))) };
+    }),
+  );
+}
+
+/* The book's pages renamed between two tags, route to route. 30% similar, not git's default
+ * of 50%: xqvm/verifier.md -> xqvm/checker.md (v0.6.0) is a 46% match. The diff covers the
+ * whole repository, as a page can only pair with a file the diff can see. */
+async function renamesBetween(from, to) {
+  const src = `${BOOK_PATH}/src/`;
+  const renames = new Map();
+  const out = await git("diff", "--find-renames=30%", "-l0", "--diff-filter=R", "--name-status", "-z", `refs/tags/${from}`, `refs/tags/${to}`);
+  const fields = out.split("\0");
+  for (let i = 0; i + 2 < fields.length; i += 3) {
+    const [oldPath, newPath] = [fields[i + 1], fields[i + 2]];
+    if (![oldPath, newPath].every((file) => file.startsWith(src) && file.endsWith(".md"))) continue;
+    renames.set(routeOf(oldPath.slice(src.length)), routeOf(newPath.slice(src.length)));
+  }
+  return renames;
+}
+
+/* Where a gone route's page went, through as many renames as it took, or undefined. */
+async function followRenames(route, releases, current, renamesInto) {
+  // The last release that had it; the next one is where it vanished.
+  let last = releases.findLastIndex((release) => release.routes.has(route));
+  if (last < 0) return undefined; // Only on the mdBook site, so no SUMMARY.md history.
+  for (;;) {
+    const target = (await renamesInto(last + 1)).get(route);
+    if (target === undefined) {
+      // Not renamed, only unlisted. It may be back in a later release, and move from there.
+      last = releases.findIndex((release, index) => index > last && release.routes.has(route));
+      if (last < 0) return undefined;
+    } else {
+      if (!releases[last + 1].routes.has(target)) return undefined;
+      if (current.has(target)) return target;
+      route = target;
+      last += 1;
+    }
+    // Follow this name to where it next vanished.
+    while (releases[last + 1].routes.has(route)) last += 1;
+  }
+}
+
+const htmlToRoute = (file) => file.replace(/^\//, "").replace(/\.html$/, "").replace(/(^|\/)index$/, "");
+const isRoute = (value) => typeof value === "string" && value === htmlToRoute(value.replace(/\/+$/, ""));
+
+/* xquad's exceptions at the tag: docs/book/moved.json, or for tags before it, the mdBook
+ * redirects in book.toml, whose targets are relative to the old page. Neither is fine: a
+ * route that needs one then fails as unresolved. */
+async function movedExceptions(tag, book) {
+  const json = await readFile(path.join(book, "moved.json"), "utf8").catch(() => undefined);
+  if (json !== undefined) {
+    let table;
+    try {
+      table = JSON.parse(json);
+    } catch (error) {
+      fail(`${tag}'s ${MOVED_EXCEPTIONS} is not JSON: ${error.message}`);
+    }
+    if (!table || typeof table !== "object" || Array.isArray(table)) fail(`${tag}'s ${MOVED_EXCEPTIONS} is not an object of route to route.`);
+    for (const [from, to] of Object.entries(table)) {
+      if (!isRoute(from) || !isRoute(to)) fail(`${tag}'s ${MOVED_EXCEPTIONS} maps ${JSON.stringify(from)} to ${JSON.stringify(to)}; both must be routes, like "xqvm/cli": "cli/vm".`);
+    }
+    return { source: MOVED_EXCEPTIONS, table };
+  }
+  const toml = await readFile(path.join(book, "book.toml"), "utf8").catch(() => undefined);
+  if (toml === undefined) return { source: undefined, table: {} };
+  const section = toml.split("[output.html.redirect]")[1]?.split(/^\[/m)[0] ?? "";
+  const table = {};
+  for (const [, from, to] of section.matchAll(/^"([^"]+)"\s*=\s*"([^"]+)"/gm)) {
+    table[htmlToRoute(from)] = htmlToRoute(path.posix.join(path.posix.dirname(from), to));
+  }
+  return { source: `${BOOK_PATH}/book.toml`, table };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main();
