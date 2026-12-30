@@ -23,7 +23,7 @@ How to join the Quip Network testnet as a validator, change your keys, and leave
 ## What you need
 
 * A Linux server that can run a Quip node around the clock, with port 30333/tcp open to inbound connections. Baseline: 4 CPU cores (x86_64), 8 GB of RAM, a 200 GB SSD and about 1 TB of network traffic a month. At today's activity a validator uses about 2 GB of RAM and well under one core, and its database grows by about 1.5 GB a day.
-* Docker, to run the Quip node software. The commands on this page use the image `ghcr.io/quipnetwork/quip-validator/quip-network-node` with the tag `v0.5.0`.
+* Docker, to run the Quip node software. The commands on this page use the image `registry.gitlab.com/quip.network/quip-validator/quip-network-node` with the tag `v0.5.0`.
 * The testnet chain spec, [aglais-network.json](https://gitlab.com/quip.network/nodes.quip.network/-/raw/main/chain-specs/aglais-network.json). The Step 2 commands download it.
 * A shell with `curl` and `jq`.
 * A web browser for the Polkadot.js portal.
@@ -35,7 +35,7 @@ How to join the Quip Network testnet as a validator, change your keys, and leave
 
    ```sh
    docker run --rm --network none --log-driver none --entrypoint /usr/local/bin/quip-network-node \
-     ghcr.io/quipnetwork/quip-validator/quip-network-node:v0.5.0 \
+     registry.gitlab.com/quip.network/quip-validator/quip-network-node:v0.5.0 \
      key generate --words 24 --output-type json | jq -r .secretPhrase
    ```
 
@@ -64,7 +64,7 @@ Leave **Settings → in-browser account creation** on "Do not allow local in-bro
    docker run -d --name quip-validator --restart unless-stopped --network host \
      -v "$HOME/quip-validator/data:/data" \
      -v "$HOME/quip-validator/chain-spec.json:/etc/quip/chain-spec.json:ro" \
-     ghcr.io/quipnetwork/quip-validator/quip-network-node:v0.5.0 \
+     registry.gitlab.com/quip.network/quip-validator/quip-network-node:v0.5.0 \
      --chain=/etc/quip/chain-spec.json --base-path=/data --name=YOUR_NODE_NAME \
      --validator --unsafe-force-node-key-generation
    ```
@@ -94,7 +94,7 @@ Leave **Settings → in-browser account creation** on "Do not allow local in-bro
 
    ```sh
    docker run --rm --network none --entrypoint /usr/local/bin/quip-network-node \
-     ghcr.io/quipnetwork/quip-validator/quip-network-node:v0.5.0 \
+     registry.gitlab.com/quip.network/quip-validator/quip-network-node:v0.5.0 \
      key inspect --output-type json YOUR_ADDRESS | jq -r .accountId
    ```
 
