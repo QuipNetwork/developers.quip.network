@@ -68,16 +68,16 @@ export const AI_HREF = onThisHost(AI);
 
 /** GitLab is canonical. GitHub is a mirror, and is labelled as one. */
 export const CODE = {
-  gitlabGroup: "https://gitlab.com/quip.network",
+  gitlabGroup: "https://github.com/QuipNetwork",
   githubOrg: "https://github.com/QuipNetwork",
-  validator: "https://gitlab.com/quip.network/quip-validator",
-  protocol: "https://gitlab.com/quip.network/quip-protocol/",
-  xquad: "https://gitlab.com/quip.network/xquad",
-  nodeManager: "https://gitlab.com/quip.network/quip-node-manager/-/releases",
-  nodeServer: "https://gitlab.com/quip.network/nodes.quip.network",
-  ethereumSdk: "https://gitlab.com/quip.network/ethereum-sdk",
-  hashsigs: "https://gitlab.com/quip.network/hashsigs-rs",
-  miner: "https://gitlab.com/quip.network/quip-solver",
+  validator: "https://github.com/QuipNetwork/quip-validator",
+  protocol: "https://github.com/QuipNetwork/quip-protocol/",
+  xquad: "https://github.com/QuipNetwork/xquad",
+  nodeManager: "https://github.com/QuipNetwork/quip-node-manager/-/releases",
+  nodeServer: "https://github.com/QuipNetwork/nodes.quip.network",
+  ethereumSdk: "https://github.com/QuipNetwork/ethereum-sdk",
+  hashsigs: "https://github.com/QuipNetwork/hashsigs-rs",
+  miner: "https://github.com/QuipNetwork/quip-solver",
 };
 
 export const REGISTRIES = {

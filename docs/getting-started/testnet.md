@@ -50,7 +50,7 @@ Because the EVM runs on `pallet-revive`, a few things behave differently from Et
 | WebSocket JSON-RPC | `wss://bootnode-1.aglais.quip.network:20049/rpc` (also `bootnode-2` and `bootnode-3`) |
 | SS58 prefix | 42 |
 | Token | AGLS, 12 decimals (1 AGLS is 1,000,000,000,000 planck) |
-| Chain spec | [`aglais-network.json`](https://gitlab.com/quip.network/nodes.quip.network/-/tree/main/chain-specs?ref_type=heads), with a `.sha256` beside it |
+| Chain spec | [`aglais-network.json`](https://github.com/QuipNetwork/nodes.quip.network/-/tree/main/chain-specs?ref_type=heads), with a `.sha256` beside it |
 
 The public endpoints allow cross-origin requests, so a browser can call them directly. Once you [run your own node](../nodes/run-a-node-testnet.md) with the compose stack or the node manager, it serves the same API at `http://localhost:20049/rpc` (`https://<your hostname>/rpc` with TLS); a node you build and run directly listens on `ws://127.0.0.1:9944`.
 

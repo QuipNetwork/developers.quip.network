@@ -23,4 +23,4 @@ The network currently publishes production simulated annealing and Gibbs samplin
 
 ## Run a Node
 
-Please see the [Run a Node](run-a-node-testnet.md) section. On Apple Silicon Macs, [quip-solver releases](https://gitlab.com/quip.network/quip-solver/-/releases) (formerly quip-miner) from v0.3 onward include a prebuilt macOS arm64 bundle: `quip-solver-darwin-arm64.tar.gz`, or `quip-miner-darwin-arm64.tar.gz` before v0.3.5-rc12.
+Please see the [Run a Node](run-a-node-testnet.md) section. On Apple Silicon Macs, [quip-solver releases](https://github.com/QuipNetwork/quip-solver/-/releases) (formerly quip-miner) from v0.3 onward include a prebuilt macOS arm64 bundle: `quip-solver-darwin-arm64.tar.gz`, or `quip-miner-darwin-arm64.tar.gz` before v0.3.5-rc12.
