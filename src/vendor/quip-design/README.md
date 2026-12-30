@@ -14,5 +14,5 @@ obligation: when `packages/shared` changes upstream, re-copy these files. Do not
 edit them here. Portal-specific styling belongs in `src/styles/index.css`, which
 layers on top.
 
-Upstream: git@gitlab.com:quip.network/quip.network.git, packages/shared
+Upstream: git@github.com:QuipNetwork/quip.network.git, packages/shared
 Copied:   2026-08-26

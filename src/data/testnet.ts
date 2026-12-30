@@ -52,7 +52,7 @@ export const CHAIN = {
    * agls site links.
    */
   chainSpecUrl:
-    "https://gitlab.com/quip.network/nodes.quip.network/-/tree/main/chain-specs?ref_type=heads",
+    "https://github.com/QuipNetwork/nodes.quip.network/-/tree/main/chain-specs?ref_type=heads",
   chainSpecName: "aglais-network.json",
 
   /*

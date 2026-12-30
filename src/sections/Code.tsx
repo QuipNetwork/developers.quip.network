@@ -80,7 +80,7 @@ export function Code() {
             <MonoLabel size="xs">Repositories</MonoLabel>
             <span className="text-[12px] text-(--color-muted)">
               <TextLink href={CODE.gitlabGroup} external>
-                gitlab.com/quip.network
+                github.com/QuipNetwork
               </TextLink>
             </span>
           </div>

@@ -67,7 +67,7 @@ const PATHS: Path[] = [
     runtime: "Desktop or server",
     title: "Join the testnet and earn from useful work",
     body: "Quip pays for solved optimization problems rather than discarded hashes. Run the desktop node manager on one machine, or deploy the compose stack for an always-on node.",
-    command: "git clone https://gitlab.com/quip.network/nodes.quip.network",
+    command: "git clone https://github.com/QuipNetwork/nodes.quip.network",
     note: "Prefer the desktop app for a first run: it ships a GUI and a TUI for Windows, Linux, and macOS.",
     steps: [
       {
