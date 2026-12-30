@@ -6,7 +6,7 @@ Description=developers.quip.network production
 
 [Container]
 ContainerName=portal-production
-Image=registry.gitlab.com/quip.network/developers.quip.network:main
+Image=ghcr.io/quipnetwork/developers.quip.network:main
 AutoUpdate=registry
 Label=io.containers.autoupdate.authfile=%h/.config/containers/auth.json
 PublishPort=127.0.0.1:3002:3000
