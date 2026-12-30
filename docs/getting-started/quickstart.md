@@ -7,13 +7,13 @@ icon: bullseye-arrow
 
 # Quickstart
 
-The Quip Network protocol is published as open source software on [GitHub](https://github.com/quipnetwork/) and [GitLab](https://gitlab.com/quip.network). There are two things you can do with it today: run a node, and generate quantum-resistant keys. This page covers both.
+The Quip Network protocol is published as open source software on [GitHub](https://github.com/quipnetwork/) and [GitLab](https://github.com/QuipNetwork). There are two things you can do with it today: run a node, and generate quantum-resistant keys. This page covers both.
 
 ## Run a node
 
 If you wish to run a node, you can download the desktop node runner on Windows, Linux, or Mac OSX which will guide you through setting up your environment:\
 \
-[https://gitlab.com/quip.network/quip-node-manager/-/releases](https://gitlab.com/quip.network/quip-node-manager/-/releases)&#x20;
+[https://github.com/QuipNetwork/quip-node-manager/-/releases](https://github.com/QuipNetwork/quip-node-manager/-/releases)&#x20;
 
 For more node running options see the [Nodes section](../nodes/run-a-node-testnet.md), which covers server deployment with docker-compose and building from source.
 

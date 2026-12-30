@@ -24,7 +24,7 @@ How to join the Quip Network testnet as a validator, change your keys, and leave
 
 * A Linux server that can run a Quip node around the clock, with port 30333/tcp open to inbound connections. Baseline: 4 CPU cores (x86_64), 8 GB of RAM, a 200 GB SSD and about 1 TB of network traffic a month. At today's activity a validator uses about 2 GB of RAM and well under one core, and its database grows by about 1.5 GB a day.
 * Docker, to run the Quip node software. The commands on this page use the image `registry.gitlab.com/quip.network/quip-validator/quip-network-node` with the tag `v0.5.0`.
-* The testnet chain spec, [aglais-network.json](https://gitlab.com/quip.network/nodes.quip.network/-/raw/main/chain-specs/aglais-network.json). The Step 2 commands download it.
+* The testnet chain spec, [aglais-network.json](https://github.com/QuipNetwork/nodes.quip.network/-/raw/main/chain-specs/aglais-network.json). The Step 2 commands download it.
 * A shell with `curl` and `jq`.
 * A web browser for the Polkadot.js portal.
 * At least **6 AGLS**: 5 to bond (the current minimum validator bond) and 1 for fees. One request to the [faucet](https://agls.quip.network/#faucet) gives you 10. Validators already in the set may show far larger stakes on **Staking → Overview**, such as 2,000 AGLS. That is what they chose to bond, not the minimum, and you don't need to match it.
@@ -59,7 +59,7 @@ Leave **Settings → in-browser account creation** on "Do not allow local in-bro
 
    ```sh
    mkdir -p "$HOME/quip-validator/data"
-   curl -fsSL https://gitlab.com/quip.network/nodes.quip.network/-/raw/main/chain-specs/aglais-network.json \
+   curl -fsSL https://github.com/QuipNetwork/nodes.quip.network/-/raw/main/chain-specs/aglais-network.json \
      -o "$HOME/quip-validator/chain-spec.json"
    docker run -d --name quip-validator --restart unless-stopped --network host \
      -v "$HOME/quip-validator/data:/data" \
